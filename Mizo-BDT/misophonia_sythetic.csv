@@ -1,0 +1,47 @@
+user_id,session_id,age,gender,trigger_type,sound_example,context,anticipation_level,intensity,primary_emotion,secondary_emotion,phys_response,behavior_reaction,avoidance_level,cbt_stage,coping_strategy,strategy_effective,ai_risk_score,followup_needed,app_feature_used
+U001,S001,24,F,chewing,loud wet chewing,home,0,9,anger,guilt,heart_rate_up,leave_room,3,baseline,none,0,0.88,1,none
+U001,S002,24,F,chewing,loud wet chewing,home,1,8,anger,shame,muscle_tension,use_headphones,3,psychoeducation,breathing,1,0.72,1,guided_breathing
+U001,S003,24,F,chewing,crunchy snack,home,2,6,irritation,none,urge_escape,focus_shift,2,exposure_low,focus_shift,1,0.41,0,exposure_module
+U001,S004,24,F,background_talk,TV in next room,home,1,4,stress,none,none,internalize,1,exposure_low,reappraisal,1,0.29,0,journal
+U002,S001,31,M,keyboard,rapid typing,office,0,7,irritation,none,muscle_tension,stare,2,baseline,none,0,0.63,0,none
+U002,S002,31,M,keyboard,rapid typing,office,1,6,irritation,none,heart_rate_up,use_headphones,2,psychoeducation,white_noise,1,0.47,0,sound_filter
+U002,S003,31,M,keyboard,spacebar hitting,office,2,5,stress,none,none,focus_shift,1,exposure_low,focus_shift,1,0.33,0,exposure_module
+U003,S001,19,F,breathing,nasal breathing,cafe,0,8,disgust,shame,stomach_tension,leave_room,3,baseline,none,0,0.81,1,none
+U003,S002,19,F,breathing,nasal breathing,school,1,7,anger,shame,heart_rate_up,avoid_person,3,psychoeducation,self_talk,1,0.69,1,ai_chat
+U003,S003,19,F,breathing,soft mouth breathing,school,2,5,irritation,none,muscle_tension,use_headphones,2,exposure_low,white_noise,1,0.39,0,sound_filter
+U004,S001,27,O,pen_click,repetitive clicking,office,0,6,irritation,none,muscle_tension,stare,2,baseline,none,0,0.52,0,none
+U004,S002,27,O,pen_click,repetitive clicking,office,1,5,stress,none,none,use_headphones,2,psychoeducation,white_noise,1,0.36,0,sound_filter
+U004,S003,27,O,pen_click,occasional clicking,online_meeting,1,4,stress,none,none,focus_shift,1,exposure_low,focus_shift,1,0.24,0,exposure_module
+U005,S001,35,M,chewing,open-mouth chewing,public_transport,0,9,anger,guilt,urge_escape,leave_room,3,baseline,none,0,0.92,1,none
+U005,S002,35,M,chewing,open-mouth chewing,cafe,1,8,anger,shame,heart_rate_up,avoid_person,3,psychoeducation,reappraisal,1,0.74,1,journal
+U005,S003,35,M,chewing,soft chewing,cafe,2,6,irritation,none,muscle_tension,use_headphones,2,exposure_low,white_noise,1,0.45,0,sound_filter
+U006,S001,22,F,sniffing,frequent sniffing,school,0,7,irritation,none,heart_rate_up,stare,2,baseline,none,0,0.68,0,none
+U006,S002,22,F,sniffing,frequent sniffing,school,1,6,anger,guilt,muscle_tension,internalize,2,psychoeducation,self_talk,1,0.51,0,ai_chat
+U006,S003,22,F,sniffing,occasional sniffing,school,2,4,stress,none,none,focus_shift,1,exposure_low,breathing,1,0.27,0,guided_breathing
+U007,S001,29,M,foot_tapping,rapid tapping,office,0,6,irritation,none,muscle_tension,stare,2,baseline,none,0,0.49,0,none
+U007,S002,29,M,foot_tapping,rapid tapping,office,1,5,stress,none,none,use_headphones,2,psychoeducation,white_noise,1,0.34,0,sound_filter
+U007,S003,29,M,foot_tapping,slow tapping,office,2,3,stress,none,none,focus_shift,1,exposure_low,reappraisal,1,0.18,0,journal
+U008,S001,26,F,lip_smacking,wet lip sounds,home,0,8,disgust,shame,stomach_tension,leave_room,3,baseline,none,0,0.83,1,none
+U008,S002,26,F,lip_smacking,wet lip sounds,home,1,7,anger,guilt,heart_rate_up,avoid_person,3,psychoeducation,self_talk,1,0.66,1,ai_chat
+U008,S003,26,F,lip_smacking,soft lip sounds,home,2,5,irritation,none,muscle_tension,use_headphones,2,exposure_low,white_noise,1,0.37,0,sound_filter
+U009,S001,33,M,background_talk,loud phone call,public_transport,0,7,stress,none,heart_rate_up,leave_room,2,baseline,none,0,0.71,0,none
+U009,S002,33,M,background_talk,loud phone call,public_transport,1,6,irritation,none,muscle_tension,use_headphones,2,psychoeducation,white_noise,1,0.53,0,sound_filter
+U009,S003,33,M,background_talk,multiple talkers,cafe,2,5,stress,none,none,focus_shift,1,exposure_low,focus_shift,1,0.32,0,exposure_module
+U010,S001,21,F,keyboard,mechanical keys dorm,home,0,6,irritation,none,muscle_tension,stare,2,baseline,none,0,0.57,0,none
+U010,S002,21,F,keyboard,mechanical keys dorm,home,1,5,stress,none,none,use_headphones,2,psychoeducation,white_noise,1,0.38,0,sound_filter
+U010,S003,21,F,keyboard,soft typing,home,2,3,stress,none,none,focus_shift,1,exposure_low,reappraisal,1,0.19,0,journal
+U011,S001,42,M,chewing,crunchy chips,office,0,8,anger,none,heart_rate_up,leave_room,3,baseline,none,0,0.86,1,none
+U011,S002,42,M,chewing,crunchy chips,office,1,7,anger,guilt,muscle_tension,avoid_person,3,psychoeducation,self_talk,1,0.69,1,ai_chat
+U011,S003,42,M,chewing,soft chewing,office,2,5,irritation,none,none,use_headphones,2,exposure_low,white_noise,1,0.41,0,sound_filter
+U012,S001,25,O,breathing,heavy nose breathing,online_meeting,0,7,irritation,none,heart_rate_up,internalize,2,baseline,none,0,0.64,0,none
+U012,S002,25,O,breathing,heavy nose breathing,online_meeting,1,6,stress,none,muscle_tension,use_headphones,2,psychoeducation,white_noise,1,0.46,0,sound_filter
+U012,S003,25,O,breathing,soft breathing,online_meeting,2,4,stress,none,none,focus_shift,1,exposure_low,breathing,1,0.26,0,guided_breathing
+U013,S001,18,F,pen_click,fast clicking,school,0,7,anger,none,heart_rate_up,stare,3,baseline,none,0,0.77,1,none
+U013,S002,18,F,pen_click,fast clicking,school,1,6,irritation,guilt,muscle_tension,internalize,3,psychoeducation,self_talk,1,0.58,1,ai_chat
+U013,S003,18,F,pen_click,slow clicking,school,2,4,stress,none,none,focus_shift,2,exposure_low,focus_shift,1,0.31,0,exposure_module
+U014,S001,30,M,sniffing,wet sniffing,cafe,0,8,disgust,shame,stomach_tension,leave_room,3,baseline,none,0,0.82,1,none
+U014,S002,30,M,sniffing,wet sniffing,cafe,1,7,anger,guilt,heart_rate_up,avoid_person,3,psychoeducation,reappraisal,1,0.65,1,journal
+U014,S003,30,M,sniffing,dry sniffing,cafe,2,5,irritation,none,muscle_tension,use_headphones,2,exposure_low,white_noise,1,0.36,0,sound_filter
+U015,S001,28,F,foot_tapping,desk vibration,office,0,6,irritation,none,muscle_tension,stare,2,baseline,none,0,0.55,0,none
+U015,S002,28,F,foot_tapping,desk vibration,office,1,5,stress,none,none,use_headphones,2,psychoeducation,white_noise,1,0.37,0,sound_filter
+U015,S003,28,F,foot_tapping,light tapping,office,2,3,stress,none,none,focus_shift,1,exposure_low,reappraisal,1,0.21,0,journal

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Ayarları - Mizo-BDT</title>
+  <style>
+    body { font-family: Inter, system-ui; background:#0f172a; color:#f8fafc; margin:0; }
+    .wrap { max-width:720px; margin:40px auto; padding:24px; background:#1e293b; border-radius:16px; }
+    label { display:block; margin-top:14px; color:#94a3b8; font-size:14px; }
+    input { width:100%; padding:12px; margin-top:6px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+            background:#0b1220; color:#f8fafc; }
+    button { margin-top:18px; padding:12px 16px; border:0; border-radius:12px; background:#6366f1; color:white; cursor:pointer; }
+    a { color:#94a3b8; text-decoration:none; display:inline-block; margin-top:14px; }
+    .msg { margin:12px 0; padding:10px 12px; border-radius:12px; background:rgba(99,102,241,.15); }
+    input, select {
+    box-sizing: border-box; /* Padding'in genişliği bozmasını engeller */
+    outline: none;
+    }
+    input:focus {
+        border-color: #6366f1; /* Tıklandığında parlaması için */
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div style="width: 64px; height: 64px; background: #6366f1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+        {{ user.username|slice:":1"|upper }}
+    </div>
+    <div>
+        <h2 style="margin: 0; font-size: 18px;">{{ user.username }}</h2>
+        <p style="margin: 4px 0 0; color: #94a3b8; font-size: 14px;">Üyelik Tarihi: {{ user.date_joined|date:"d F Y" }}</p>
+    </div>
+</div>
+    <h1>Profil Ayarları</h1>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="msg">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+    {% csrf_token %}
+    <label>Kullanıcı Adı</label>
+    {{ form.username }}
+    <label>E-posta</label>
+    {{ form.email }}
+    <label>Ad</label>
+    {{ form.first_name }}
+    <label>Soyad</label>
+    {{ form.last_name }}
+    
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="submit">Kaydet</button>
+        <a href="{% url 'home' %}" style="background: rgba(255,255,255,0.05); padding: 12px 16px; border-radius: 12px; margin-top: 18px; color: white;">Vazgeç</a>
+    </div>
+  </form>
+
+  <a href="#" style="display: block; margin-top: 20px; color: #6366f1; font-size: 14px;">
+  🔒 Şifre Değiştirmek İster Misiniz?</a>
+  </div>
+</body>
+</html>

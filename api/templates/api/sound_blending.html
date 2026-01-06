@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ses Harmanlama - Mizo-BDT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .visualizer-container {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .focus-mode .nav-element {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-[#0f172a] text-slate-200 min-h-screen flex flex-col">
+
+    <!-- Header / Nav -->
+    <nav class="nav-element p-6 flex justify-between items-center border-b border-white/5 relative">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'exposure-therapy-page' %}" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+            </a>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">
+                Ses Harmanlama Odası
+            </h1>
+        </div>
+
+        <!-- Sağ üst: Anasayfa -> Odak Modu -> Sayaç -->
+        <div class="flex flex-col items-end gap-2">
+            <a href="{% url 'home' %}"
+               class="px-4 py-2 rounded-lg border border-indigo-500/60 text-indigo-300 hover:bg-indigo-500/10 transition-colors text-sm font-medium">
+                Anasayfa
+            </a>
+
+            <button id="focus-toggle"
+                class="px-4 py-2 rounded-lg bg-indigo-600/20 border border-indigo-500/50 hover:bg-indigo-600/30 transition-colors text-sm font-medium">
+                Odak Modu
+            </button>
+
+            <div id="session-timer" class="text-indigo-400 font-mono text-lg">00:00</div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 content-start mt-4">
+
+        <!-- Left Column: Safe Channel -->
+        <div class="lg:col-span-4 space-y-6">
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-emerald-400 font-semibold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Kanal 1: Güvenli Ses
+                    </h2>
+                    <span id="safe-vol-label" class="text-xs text-slate-400">80%</span>
+                </div>
+
+                <input type="range" id="safe-volume" min="0" max="1" step="0.01" value="0.8"
+                    class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500 mb-6">
+
+                <div class="grid grid-cols-2 gap-3" id="safe-sounds-list">
+                    <!-- Sounds will be injected here -->
+                </div>
+            </div>
+
+            <!-- Session Config -->
+            <div class="glass-card p-6 rounded-2xl">
+                <h3 class="text-slate-400 text-sm font-medium mb-4">Seans Ayarları</h3>
+                <div class="flex gap-2">
+                    <button
+                        class="time-btn flex-1 py-2 rounded-lg bg-slate-800 border border-white/5 text-sm hover:border-indigo-500 transition-all"
+                        data-time="5">5 dk</button>
+                    <button class="time-btn flex-1 py-2 rounded-lg bg-indigo-600/20 border border-indigo-500/50 text-sm"
+                        data-time="10">10 dk</button>
+                    <button
+                        class="time-btn flex-1 py-2 rounded-lg bg-slate-800 border border-white/5 text-sm hover:border-indigo-500 transition-all"
+                        data-time="15">15 dk</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column: Visualizer & Completion -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center space-y-8">
+            <div class="w-full visualizer-container rounded-full flex items-center justify-center p-4">
+                <canvas id="waveform" class="waveform-canvas"></canvas>
+            </div>
+
+            <div id="playback-controls" class="flex gap-6 items-center">
+                <button id="toggle-play"
+                    class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-600/20 transition-all scale-100 hover:scale-105 active:scale-95">
+                    <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 hidden" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Focus mode message -->
+            <p id="focus-msg" class="hidden text-slate-400 text-sm animate-pulse">Odak Modu Aktif - Çıkmak için Esc
+                tuşuna basın</p>
+        </div>
+
+        <!-- Right Column: Trigger Channel -->
+        <div class="lg:col-span-4 space-y-6">
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-amber-400 font-semibold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Kanal 2: Tetikleyici Ses
+                    </h2>
+                    <span id="trigger-vol-label" class="text-xs text-slate-400">20%</span>
+                </div>
+
+                <input type="range" id="trigger-volume" min="0" max="1" step="0.01" value="0.2"
+                    class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500 mb-6">
+
+                <div class="space-y-2" id="trigger-sounds-list">
+                    <!-- Triggers will be injected here -->
+                </div>
+            </div>
+
+            <button id="panic-btn"
+                class="w-full py-4 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/50 text-rose-400 rounded-2xl font-bold uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Güvenli Moda Geç
+            </button>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.4rem;">
+                Tetikleyici ses kapatılır, yalnızca güvenli sesler çalınır.
+            </p>
+
+        </div>
+    </main>
+
+    <!-- Completion Modal -->
+    <div id="completion-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f172a]/95 backdrop-blur-sm">
+        <div
+            class="glass-card max-w-md w-full p-8 rounded-3xl text-center space-y-6 transform scale-90 animate-in fade-in zoom-in duration-300">
+            <div
+                class="w-20 h-20 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-2xl font-bold">Harika İş!</h3>
+                <p id="completion-msg" class="text-slate-400">Bugün 10 dakika boyunca başarıyla harmanlama yaptın.</p>
+            </div>
+            <div class="bg-indigo-600/10 p-4 rounded-2xl border border-indigo-500/20">
+                <div class="text-indigo-400 font-bold text-lg">+15 TP</div>
+                <div class="text-xs text-slate-500 uppercase">Tolerans Puanı Kazanıldı</div>
+            </div>
+            <button onclick="window.location.reload()"
+                class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-colors">
+                Devam Et
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sound Data
+        const safeSounds = [
+            { id: 'rain', name: 'Hafif Yağmur', url: "{% static 'api/sounds/rain-2432.mp3' %}" },
+            { id: 'waves', name: 'Deniz Dalgası', url: "{% static 'api/sounds/waves-1188.mp3' %}" },
+            { id: 'forest', name: 'Orman Esintisi', url: 'https://assets.mixkit.co/active_storage/sfx/2434/2434-preview.mp3' },
+            { id: 'white-noise', name: 'Beyaz Gürültü', url: "{% static 'api/sounds/white-noise-2435.mp3' %}" }
+        ];
+
+        const triggerSounds = [
+            { id: 'chewing', name: 'Sakız Çiğneme', icon: '👄', url: 'https://huggingface.co/datasets/mskov/misophonia_Sounds/resolve/main/data/train/chew_368129__drummerman__chewing.wav' },
+            { id: 'tapping', name: 'Kalem/Parmak Tıkırtısı', icon: '👆', url: "{% static 'api/sounds/pen-ticking-375547.mp3' %}" },
+            { id: 'breathing', name: 'Ağır Nefes Alma', icon: '🌬️', url: 'https://huggingface.co/datasets/mskov/misophonia_Sounds/resolve/main/data/train/breathing_151206__owlstorm__female-breathing-heavily.wav' },
+            { id: 'typing', name: 'Tuş Takırtısı', icon: '⌨️', url: "{% static 'api/sounds/key-by-key-mechanical-keyboard-14389.mp3' %}" },
+            { id: 'sniffing', name: 'Burun Çekme', icon: '👃', url: "{% static 'api/sounds/sniffing_sounds-75628.mp3' %}" },
+            { id: 'swallowing', name: 'Yutkunma Sesi', icon: '🥤', url: "{% static 'api/sounds/swallowing-104582.mp3' %}" }
+        ];
+
+        // State
+        let currentSafe = null;
+        let currentTrigger = null;
+        let isPlaying = false;
+        let timeLeft = 600; // 10 mins default
+        let timerInterval = null;
+        let analyser = null;
+        let dataArray = null;
+
+        const safeVolumeSlider = document.getElementById('safe-volume');
+        const triggerVolumeSlider = document.getElementById('trigger-volume');
+        const playbackBtn = document.getElementById('toggle-play');
+
+        // Init UI
+        function initLists() {
+            const safeList = document.getElementById('safe-sounds-list');
+            safeSounds.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'sound-btn-safe p-3 text-xs bg-slate-800 border border-white/5 rounded-xl hover:border-emerald-500/50 transition-all';
+                btn.textContent = s.name;
+                btn.onclick = () => selectSound('safe', s);
+                safeList.appendChild(btn);
+            });
+
+            const triggerList = document.getElementById('trigger-sounds-list');
+            triggerList.className = "grid grid-cols-2 gap-3"; // Reset to grid
+            triggerSounds.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'sound-btn-trigger p-4 bg-slate-800 border border-white/5 rounded-xl hover:border-amber-500/50 transition-all flex flex-col items-center gap-2 group';
+                btn.innerHTML = `
+                    <span class="text-2xl group-hover:scale-110 transition-transform">${s.icon}</span>
+                    <span class="text-[10px] font-medium text-center leading-tight">${s.name}</span>
+                `;
+                btn.onclick = () => selectSound('trigger', s);
+                triggerList.appendChild(btn);
+            });
+        }
+
+        function selectSound(type, sound) {
+            if (type === 'safe') {
+                if (currentSafe) currentSafe.stop();
+                currentSafe = new Howl({
+                    src: [sound.url],
+                    loop: true,
+                    volume: safeVolumeSlider.value,
+                    html5: true,
+                    onplay: () => setupVisualizer(),
+                    onloaderror: (id, err) => console.error("Safe Sound Load Error:", err),
+                    onplayerror: (id, err) => {
+                        console.error("Safe Sound Play Error:", err);
+                        currentSafe.once('unlock', () => currentSafe.play());
+                    }
+                });
+                document.querySelectorAll('.sound-btn-safe').forEach(b => {
+                    b.classList.remove('bg-emerald-600/20', 'border-emerald-500');
+                    if (b.textContent === sound.name) b.classList.add('bg-emerald-600/20', 'border-emerald-500');
+                });
+            } else {
+                if (currentTrigger) currentTrigger.stop();
+                currentTrigger = new Howl({
+                    src: [sound.url],
+                    loop: true,
+                    volume: triggerVolumeSlider.value,
+                    html5: true,
+                    onloaderror: (id, err) => console.error("Trigger Sound Load Error:", err),
+                    onplayerror: (id, err) => {
+                        console.error("Trigger Sound Play Error:", err);
+                        currentTrigger.once('unlock', () => currentTrigger.play());
+                    }
+                });
+                document.querySelectorAll('.sound-btn-trigger').forEach(b => {
+                    b.classList.remove('bg-amber-600/20', 'border-amber-500');
+                    if (b.innerText.includes(sound.name)) b.classList.add('bg-amber-600/20', 'border-amber-500');
+                });
+            }
+            if (isPlaying || type === 'trigger') {
+                if (type === 'trigger') {
+                    if (!isPlaying) togglePlay(); // Auto-start session if trigger is selected
+                    else currentTrigger.play();
+                }
+                if (type === 'safe' && isPlaying) {
+                    currentSafe.play();
+                }
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('play-icon').classList.toggle('hidden', isPlaying);
+            document.getElementById('pause-icon').classList.toggle('hidden', !isPlaying);
+
+            if (isPlaying) {
+                if (currentSafe) currentSafe.play();
+                if (currentTrigger) currentTrigger.play();
+                startTimer();
+            } else {
+                if (currentSafe) currentSafe.pause();
+                if (currentTrigger) currentTrigger.pause();
+                clearInterval(timerInterval);
+            }
+        }
+
+        // Timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('session-timer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    completeSession();
+                }
+            }, 1000);
+        }
+
+        function completeSession() {
+            clearInterval(timerInterval);
+            if (currentSafe) currentSafe.stop();
+            if (currentTrigger) currentTrigger.stop();
+
+            // Send to backend
+            const totalDuration = 600 - timeLeft; // Assuming 10 mins default (600s)
+            fetch('/api/complete-session/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    session_type: 'blending',
+                    duration: totalDuration > 0 ? totalDuration : 600
+                })
+            }).then(response => response.json())
+                .then(data => console.log('Session saved:', data))
+                .catch(err => console.error('Error saving session:', err));
+
+            document.getElementById('completion-modal').classList.remove('hidden');
+        }
+
+        // Visualizer
+        function setupVisualizer() {
+            if (!analyser) {
+                analyser = Howler.ctx.createAnalyser();
+                Howler.masterGain.connect(analyser);
+                analyser.fftSize = 256;
+                const bufferLength = analyser.frequencyBinCount;
+                dataArray = new Uint8Array(bufferLength);
+                draw();
+            }
+        }
+
+        function draw() {
+            requestAnimationFrame(draw);
+            const canvas = document.getElementById('waveform');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+
+            analyser.getByteFrequencyData(dataArray);
+
+            ctx.clearRect(0, 0, width, height);
+
+            const barWidth = (width / dataArray.length) * 2.5;
+            let barHeight;
+            let x = 0;
+
+            for (let i = 0; i < dataArray.length; i++) {
+                barHeight = dataArray[i] / 2;
+
+                // Mix colors based on volumes
+                const safeRatio = currentSafe ? currentSafe.volume() : 0.5;
+                const triggerRatio = currentTrigger ? currentTrigger.volume() : 0.5;
+
+                // Emerald to Amber gradient
+                ctx.fillStyle = `rgb(${100 + triggerRatio * 155}, ${200 - triggerRatio * 100}, ${150 + safeRatio * 50})`;
+
+                ctx.fillRect(x, height / 2 - barHeight / 2, barWidth, barHeight);
+                x += barWidth + 1;
+            }
+        }
+
+        // Event Listeners
+        playbackBtn.onclick = togglePlay;
+
+        safeVolumeSlider.oninput = (e) => {
+            const vol = e.target.value;
+            if (currentSafe) currentSafe.volume(vol);
+            document.getElementById('safe-vol-label').textContent = Math.round(vol * 100) + '%';
+        };
+
+        triggerVolumeSlider.oninput = (e) => {
+            const vol = e.target.value;
+            if (currentTrigger) currentTrigger.volume(vol);
+            document.getElementById('trigger-vol-label').textContent = Math.round(vol * 100) + '%';
+        };
+
+        document.getElementById('panic-btn').onclick = () => {
+            if (currentTrigger) {
+                currentTrigger.fade(currentTrigger.volume(), 0, 200);
+            }
+            if (currentSafe) {
+                currentSafe.fade(currentSafe.volume(), 1, 1000);
+                safeVolumeSlider.value = 1;
+                document.getElementById('safe-vol-label').textContent = '100%';
+            }
+            triggerVolumeSlider.value = 0;
+            document.getElementById('trigger-vol-label').textContent = '0%';
+        };
+
+        // Focus Mode
+        function setFocusMode(active) {
+            document.body.classList.toggle('focus-mode', active);
+            document.getElementById('focus-msg').classList.toggle('hidden', !active);
+        }
+
+        document.getElementById('focus-toggle').onclick = () => {
+            const isActive = document.body.classList.contains('focus-mode');
+            setFocusMode(!isActive);
+        };
+
+        // ESC ile çıkış (odak mod aktifken)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) {
+                e.preventDefault();
+                setFocusMode(false);
+            }
+        }, true);
+
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.onclick = () => {
+                timeLeft = parseInt(btn.dataset.time) * 60;
+                document.querySelectorAll('.time-btn').forEach(b => b.classList.replace('bg-indigo-600/20', 'bg-slate-800'));
+                btn.classList.replace('bg-slate-800', 'bg-indigo-600/20');
+                btn.classList.add('border-indigo-500/50');
+            };
+        });
+
+        // Initialize
+        initLists();
+
+        // Resize canvas
+        window.onresize = () => {
+            const canvas = document.getElementById('waveform');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        };
+        window.onresize();
+
+    </script>
+</body>
+
+</html>

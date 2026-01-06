@@ -1,0 +1,397 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDT Modülü - Öğrenme ve Farkındalık</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @keyframes gradient-shift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(168, 85, 247, 0.8);
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0f172a, #1e293b);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .glow-button {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .card-glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chain-icon {
+            display: inline-block;
+            font-size: 3rem;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen text-slate-100">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-indigo-500/30">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="text-3xl">🧠</div>
+                <div>
+                    <h1 class="text-xl font-bold text-indigo-400">Mizo-BDT</h1>
+                    <p class="text-xs text-slate-400">Mizofoni Destek Platformu</p>
+                </div>
+            </div>
+            <div class="flex gap-4 items-center">
+                <a href="{% url 'home' %}" class="text-slate-400 hover:text-indigo-400 transition-colors">Ana Sayfa</a>
+                <a href="{% url 'diary-page' %}"
+                    class="text-slate-400 hover:text-indigo-400 transition-colors">Günlük</a>
+                <a href="{% url 'stats-page' %}"
+                    class="text-slate-400 hover:text-indigo-400 transition-colors">İstatistikler</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="min-h-screen flex items-center justify-center px-4 py-20">
+        <div class="max-w-4xl mx-auto text-center">
+            <!-- Floating Icons -->
+            <div class="mb-12 flex justify-center items-center gap-4 float-animation">
+                <span class="chain-icon">🎯</span>
+                <span class="text-3xl text-indigo-400">→</span>
+                <span class="chain-icon">💭</span>
+                <span class="text-3xl text-indigo-400">→</span>
+                <span class="chain-icon">😊</span>
+            </div>
+
+            <!-- Main Heading -->
+            <div class="mb-8">
+                <h1 class="text-5xl md:text-7xl font-bold mb-4">
+                    <span class="text-gradient">Öğrenme ve Farkındalık</span>
+                </h1>
+                <div class="h-1 w-24 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto mb-8"></div>
+            </div>
+
+            <!-- Subtitle -->
+            <p class="text-lg md:text-2xl text-slate-300 mb-12 leading-relaxed max-w-2xl mx-auto">
+                Tetik–düşünce–duygu zincirini fark ederek
+                <span class="text-indigo-300 font-semibold">kalıcı öğrenme</span>
+                gerçekleştir.
+            </p>
+
+            <!-- Feature Cards -->
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <!-- Card 1 -->
+                <div
+                    class="card-glass rounded-2xl p-8 hover:border-indigo-400/50 transition-all hover:shadow-lg hover:shadow-indigo-500/20">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold mb-3 text-indigo-300">Tetikleyici Tanı</h3>
+                    <p class="text-slate-400 text-sm">Tetiklenme anını tam olarak belirle ve kontekstini anla.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div
+                    class="card-glass rounded-2xl p-8 hover:border-indigo-400/50 transition-all hover:shadow-lg hover:shadow-indigo-500/20">
+                    <div class="text-4xl mb-4">💭</div>
+                    <h3 class="text-xl font-bold mb-3 text-indigo-300">Düşünce Analizi</h3>
+                    <p class="text-slate-400 text-sm">Otomatik düşüncelerini tanımla ve bilişsel çarpıtmaları fark et.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div
+                    class="card-glass rounded-2xl p-8 hover:border-indigo-400/50 transition-all hover:shadow-lg hover:shadow-indigo-500/20">
+                    <div class="text-4xl mb-4">✨</div>
+                    <h3 class="text-xl font-bold mb-3 text-indigo-300">Dönüştürme</h3>
+                    <p class="text-slate-400 text-sm">Negatif düşüncelerini daha gerçekçi alternatiflerle değiştir.</p>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="grid md:grid-cols-3 gap-6 mb-16 py-8 border-y border-slate-700/50">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-indigo-400 mb-2">6</div>
+                    <p class="text-slate-400">Adımlı Süreç</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-400 mb-2">∞</div>
+                    <p class="text-slate-400">Sınırsız Pratik</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-pink-400 mb-2">AI</div>
+                    <p class="text-slate-400">Akıllı Analiz</p>
+                </div>
+            </div>
+
+            <!-- How It Works Section -->
+            <div class="mb-16 text-left max-w-2xl mx-auto">
+                <h2 class="text-3xl font-bold mb-8 text-center text-indigo-300">Nasıl Çalışır?</h2>
+
+                <div class="space-y-6">
+                    <!-- Step 1 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-indigo-500/20 border border-indigo-500/50 flex items-center justify-center">
+                            <span class="font-bold text-indigo-400">1</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">📍 Olayı Tanımla</h3>
+                            <p class="text-slate-400">Tetiklendiğin anı, yeri ve zamanı detaylı şekilde anlatırsın.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-purple-500/20 border border-purple-500/50 flex items-center justify-center">
+                            <span class="font-bold text-purple-400">2</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">🔊 Tetikleyiciyi Seç</h3>
+                            <p class="text-slate-400">Hangi sesin seni tetiklediğini ve ne kadar rahatsız ettiğini
+                                belirtirsin.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-pink-500/20 border border-pink-500/50 flex items-center justify-center">
+                            <span class="font-bold text-pink-400">3</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">💭 Duygularını Paylaş</h3>
+                            <p class="text-slate-400">O anında hissettiğin duyguları (öfke, kaygı, iğrenme vb.)
+                                seçersin.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-yellow-500/20 border border-yellow-500/50 flex items-center justify-center">
+                            <span class="font-bold text-yellow-400">4</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">⚡ Otomatik Düşünceni Yaz</h3>
+                            <p class="text-slate-400">Zihninden ışık hızıyla geçen ilk cümleyi yazarsın
+                                (yargılamaksızın).</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-blue-500/20 border border-blue-500/50 flex items-center justify-center">
+                            <span class="font-bold text-blue-400">5</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">🔍 AI Analizi Al</h3>
+                            <p class="text-slate-400">Yapay zeka düşünceni analiz ederek bilişsel çarpıtma türünü tespit
+                                eder.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="flex gap-6 items-start">
+                        <div
+                            class="flex-shrink-0 w-12 h-12 rounded-full bg-green-500/20 border border-green-500/50 flex items-center justify-center">
+                            <span class="font-bold text-green-400">6</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">✨ Alternatif Oluştur</h3>
+                            <p class="text-slate-400">Daha nötr ve gerçekçi bir alternatif düşünce geliştirerek
+                                yenisiyle değiştirirsin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="mb-16">
+                <a href="{% url 'bdt-guide-page' %}" class="inline-block glow-button">
+                    <button
+                        class="px-10 py-4 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-xl font-bold text-lg text-white transition-all hover:shadow-lg hover:shadow-indigo-500/50 active:scale-95">
+                        🚀 Başla - Kaydını Oluştur
+                    </button>
+                </a>
+            </div>
+
+            <!-- Next Steps Section -->
+            <div
+                class="max-w-3xl mx-auto mb-16 p-8 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl">
+                <h2 class="text-2xl font-bold mb-6 text-purple-300">📈 Sonraki Adım: Maruz Kalma Terapisi</h2>
+                <p class="text-slate-300 mb-6">
+                    BDT Rehberi ile otomatik düşüncelerini tanıdıktan sonra, bir sonraki aşamaya geç ve
+                    tetikleyici seslere karşı tolerans geliştir. Maruz Kalma Terapisi iki güçlü teknik sunar:
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                        <h4 class="font-bold text-indigo-300 mb-2">📈 Kademeli Maruz Kalma</h4>
+                        <p class="text-sm text-slate-400">
+                            Seçtiğin ses ile başlayarak yavaş yavaş tolerans eşiğini yükselt.
+                            Kontrol her zaman senin elinde!
+                        </p>
+                    </div>
+                    <div class="p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                        <h4 class="font-bold text-indigo-300 mb-2">🎵 Ses Harmanlama</h4>
+                        <p class="text-sm text-slate-400">
+                            Tetikleyici sesi rahatlatıcı bir sesle harmanlayarak
+                            beynini "yeniden programla".
+                        </p>
+                    </div>
+                </div>
+
+                <a href="/api/exposure-therapy/" class="inline-block">
+                    <button
+                        class="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-bold text-white transition-all hover:shadow-lg hover:shadow-purple-500/50 active:scale-95">
+                        🎯 Maruz Kalma Terapisine Git →
+                    </button>
+                </a>
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold mb-8 text-indigo-300">Faydaları</h2>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">📚</div>
+                        <h4 class="font-bold mb-2">Kalıcı Öğrenme</h4>
+                        <p class="text-sm text-slate-400">Tetik-düşünce-duygu zincirini fark ederek derin öğrenme
+                            sağlar.</p>
+                    </div>
+
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">🎯</div>
+                        <h4 class="font-bold mb-2">Bilinç Artışı</h4>
+                        <p class="text-sm text-slate-400">Otomatik düşüncelerinin farkına vararak kontrolü ele almaya
+                            başlarsın.</p>
+                    </div>
+
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">💪</div>
+                        <h4 class="font-bold mb-2">Bilişsel Yeniden Yapılandırma</h4>
+                        <p class="text-sm text-slate-400">Olumsuz düşüncelerini daha sağlıklı alternatiflerle
+                            değiştirirsin.</p>
+                    </div>
+
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">📊</div>
+                        <h4 class="font-bold mb-2">İlerleme Takibi</h4>
+                        <p class="text-sm text-slate-400">Tüm kaydlarını sakla ve ilerlemeni takip et.</p>
+                    </div>
+
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">🤖</div>
+                        <h4 class="font-bold mb-2">AI Desteği</h4>
+                        <p class="text-sm text-slate-400">Yapay zeka, düşüncelerini analiz ederek öğrenme sürecini
+                            hızlandırır.</p>
+                    </div>
+
+                    <div class="card-glass rounded-xl p-6">
+                        <div class="text-2xl mb-3">⭐</div>
+                        <h4 class="font-bold mb-2">Farkındalık Puanları</h4>
+                        <p class="text-sm text-slate-400">Her adım için puanlar kazan ve ilerlemeni görselleştir.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/50 border-t border-slate-700/50 py-12 px-4">
+        <div class="max-w-7xl mx-auto text-center text-slate-400 text-sm">
+            <p class="mb-4">Mizo-BDT © 2025 - Mizofoni Destek Platformu</p>
+            <p>Bu platform terapötik amaçlı rehberlik sağlar. Profesyonel tıbbi tavsiye yerine geçmez.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for CTA button
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'slideInUp 0.6s ease-out';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card-glass').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ exercise.title }} - Mizo-BDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .exercise-card {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .content {
+            font-size: 1.125rem;
+            line-height: 1.75;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(90px at center, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.1));
+            display: grid;
+            place-items: center;
+            margin: 0 auto 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .phase {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+        }
+
+        .select {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border-radius: 0.5rem;
+            padding: 0.4rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled,
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="exercise-card">
+        <h1>{{ exercise.title }}</h1>
+        <div class="content">
+            {{ exercise.content }}
+        </div>
+
+        <div id="interactiveRoot" data-title="{{ exercise.title|escape }}" style="margin-bottom:1rem;"></div>
+        <form method="POST" id="exerciseForm">
+            {% csrf_token %}
+            <input type="hidden" id="responseInput" name="response" />
+            <button type="submit" id="submitBtn" class="btn-submit" disabled>Egzersizi Tamamla</button>
+        </form>
+        <a href="{% url 'exercises-page' %}" class="back-link">← Geri Dön</a>
+    </div>
+    <script>
+        const root = document.getElementById('interactiveRoot');
+        const title = (root.dataset.title || '').toLowerCase();
+
+        // Global timer management to halt exercises on finish/submit
+        let exerciseTimers = [];
+        function registerInterval(h) { exerciseTimers.push(h); }
+        function stopAllTimers() { exerciseTimers.forEach(clearInterval); exerciseTimers = []; }
+
+        // Halt timers on submit as well
+        document.getElementById('exerciseForm').addEventListener('submit', () => { stopAllTimers(); });
+
+        function renderBreathUI(config) {
+            const { name, phases, cyclesDefault } = config;
+            root.innerHTML = `
+                <div style="text-align:center; margin-bottom:0.75rem;">
+                    <div style="color: var(--text-muted);">Mod: ${name}</div>
+                    <div style="margin-top:0.5rem;">
+                        Tur sayısı: <select id="cycleSelect" class="select">
+                            ${[1, 2, 3, 4, 5].map(n => `<option ${n === cyclesDefault ? 'selected' : ''} value="${n}">${n}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="circle" id="circle"><div class="timer" id="timer">0</div></div>
+                <div class="phase" id="phase">Hazır</div>
+                <div class="controls">
+                    <button class="btn" id="startBtn">Başlat</button>
+                    <button class="btn secondary" id="stopBtn" disabled>Dur</button>
+                    <button class="btn secondary" id="finishBtn" disabled>Bitir</button>
+                </div>
+            `;
+
+            let running = false, cycle = 0, targetCycles = cyclesDefault, phaseIdx = 0, remaining = 0, interval = null;
+            const circle = document.getElementById('circle');
+            const timerEl = document.getElementById('timer');
+            const phaseEl = document.getElementById('phase');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const finishBtn = document.getElementById('finishBtn');
+            const select = document.getElementById('cycleSelect');
+            select.addEventListener('change', e => { targetCycles = parseInt(e.target.value || cyclesDefault, 10); });
+
+            function setPhase(p) {
+                phaseEl.textContent = p.label;
+                remaining = p.seconds;
+                timerEl.textContent = remaining;
+                circle.style.transform = p.scale ? `scale(${p.scale})` : 'scale(1)';
+            }
+
+            function nextPhase() {
+                phaseIdx++;
+                if (phaseIdx >= phases.length) {
+                    phaseIdx = 0;
+                    cycle++;
+                    if (cycle >= targetCycles) {
+                        stop();
+                        finishBtn.disabled = false;
+                        finishBtn.classList.remove('secondary');
+                        finishBtn.style.backgroundColor = 'var(--primary)';
+                        return;
+                    }
+                }
+                setPhase(phases[phaseIdx]);
+            }
+
+            function tick() {
+                remaining -= 1;
+                timerEl.textContent = remaining;
+                if (remaining <= 0) nextPhase();
+            }
+
+            function start() {
+                if (running) return;
+                running = true; cycle = 0; phaseIdx = -1; nextPhase();
+                interval = setInterval(tick, 1000);
+                registerInterval(interval);
+                startBtn.disabled = true; stopBtn.disabled = false; finishBtn.disabled = false;
+            }
+            function stop() {
+                running = false; clearInterval(interval); startBtn.disabled = false; stopBtn.disabled = true;
+            }
+
+            startBtn.addEventListener('click', start);
+            stopBtn.addEventListener('click', stop);
+            finishBtn.addEventListener('click', () => {
+                stopAllTimers(); running = false;
+                const summary = `${name} tamamlandı: ${cycle} tur, fazlar=${phases.map(p => p.label).join(' > ')}`;
+                document.getElementById('responseInput').value = summary;
+                document.getElementById('submitBtn').disabled = false;
+                startBtn.disabled = true; stopBtn.disabled = true; finishBtn.disabled = true;
+                phaseEl.textContent = 'Tamamlandı'; timerEl.textContent = '0';
+            });
+        }
+
+        function renderGroundingUI() {
+            root.innerHTML = `
+                <div style="margin-bottom:0.75rem; color: var(--text-muted)">5-4-3-2-1 Topraklama — her adımı doldur.</div>
+                <div>
+                    ${[5, 4, 3, 2, 1].map((n, i) => {
+                const labels = ['gördüğün', 'duyduğun', 'dokunduğun', 'kokladığın', 'tattığın'];
+                const l = labels[i];
+                return `<div style="margin-bottom:0.75rem;">
+                            <strong>${n} ${l}</strong>
+                            <input type="text" class="select" style="width:100%; margin-top:0.35rem" placeholder="Listeyi virgülle yaz (ör. a,b,c)" id="step${n}">
+                        </div>`;
+            }).join('')}
+                </div>
+                <div class="controls"><button class="btn" id="finishG">Bitir</button></div>
+            `;
+            document.getElementById('finishG').addEventListener('click', () => {
+                const vals = [5, 4, 3, 2, 1].map(n => document.getElementById('step' + n).value.trim());
+                const summary = `Topraklama tamamlandı: ` + vals.map((v, idx) => `${[5, 4, 3, 2, 1][idx]}=${v || '-'}`).join('; ');
+                document.getElementById('responseInput').value = summary;
+                document.getElementById('submitBtn').disabled = false;
+            });
+        }
+
+        function renderProgressiveUI() {
+            root.innerHTML = `
+                <div style="margin-bottom:0.75rem; color: var(--text-muted)">Bölge seç, 5 sn sık — 7 sn bırak, 3 tur.</div>
+                <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+                    ${['Çene', 'Omuzlar', 'Yumruklar'].map(a => `<button class="btn secondary" data-area="${a}">${a}</button>`).join('')}
+                </div>
+                <div class="phase" id="pLabel">Bölge seç</div>
+                <div class="controls">
+                    <button class="btn" id="startP" disabled>Başlat</button>
+                    <button class="btn secondary" id="finishP" disabled>Bitir</button>
+                </div>
+            `;
+            let area = null, tur = 0, running = false, t = null, remain = 0, mode = 'sık';
+            const pLabel = document.getElementById('pLabel');
+            const start = document.getElementById('startP');
+            const finish = document.getElementById('finishP');
+            root.querySelectorAll('button[data-area]').forEach(b => b.addEventListener('click', () => {
+                area = b.dataset.area;
+                start.disabled = false;
+                finish.disabled = false;
+                pLabel.textContent = `Seçilen: ${area}`;
+            }));
+            function tick() {
+                remain -= 1; if (remain <= 0) {
+                    if (mode === 'sık') { mode = 'bırak'; pLabel.textContent = `${area}: Bırak (7 sn)`; remain = 7; }
+                    else { tur++; if (tur >= 3) { clearInterval(t); running = false; finish.disabled = false; pLabel.textContent = `${area}: Tamamlandı`; return; } mode = 'sık'; pLabel.textContent = `${area}: Sık (5 sn)`; remain = 5; }
+                }
+            }
+            start.addEventListener('click', () => {
+                if (running) return;
+                running = true; tur = 0; mode = 'sık'; remain = 5;
+                pLabel.textContent = `${area}: Sık (5 sn)`;
+                finish.disabled = false;
+                t = setInterval(tick, 1000);
+                registerInterval(t);
+            });
+            finish.addEventListener('click', () => {
+                stopAllTimers(); running = false;
+                const summary = `Progresif gevşeme: ${area || 'Bölge seçilmedi'}, tur=${tur}`;
+                document.getElementById('responseInput').value = summary;
+                document.getElementById('submitBtn').disabled = false;
+                start.disabled = true; finish.disabled = true;
+                pLabel.textContent = `${area || 'Bölge'}: Tamamlandı`;
+            });
+        }
+
+        // Decide UI by title
+        if (title.includes('4-7-8')) {
+            renderBreathUI({
+                name: '4-7-8 Nefesi',
+                cyclesDefault: 4,
+                phases: [
+                    { label: 'Nefes Al (4)', seconds: 4, scale: 1.08 },
+                    { label: 'Bekle (7)', seconds: 7, scale: 1.0 },
+                    { label: 'Nefes Ver (8)', seconds: 8, scale: 0.92 }
+                ]
+            });
+        } else if (title.includes('kutu') || title.includes('box')) {
+            renderBreathUI({
+                name: 'Kutu Nefesi 4-4-4-4',
+                cyclesDefault: 4,
+                phases: [
+                    { label: 'Nefes Al (4)', seconds: 4, scale: 1.08 },
+                    { label: 'Bekle (4)', seconds: 4, scale: 1.0 },
+                    { label: 'Nefes Ver (4)', seconds: 4, scale: 0.92 },
+                    { label: 'Bekle (4)', seconds: 4, scale: 1.0 }
+                ]
+            });
+        } else if (title.includes('fizyolojik') || title.includes('iç çek')) {
+            renderBreathUI({
+                name: 'Fizyolojik İç Çekiş',
+                cyclesDefault: 4,
+                phases: [
+                    { label: 'Hızlı Nefes Al (2)', seconds: 2, scale: 1.06 },
+                    { label: 'Hızlı Nefes Al (2)', seconds: 2, scale: 1.08 },
+                    { label: 'Uzun Nefes Ver (8)', seconds: 8, scale: 0.9 }
+                ]
+            });
+        } else if (title.includes('5-4-3-2-1') || title.includes('topraklama')) {
+            renderGroundingUI();
+        } else if (title.includes('progresif') || title.includes('gevşetme') || title.includes('kas')) {
+            renderProgressiveUI();
+        } else {
+            // Fallback simple notes if not a breathing/grounding exercise
+            root.innerHTML = '<textarea class="select" style="width:100%; min-height:140px" placeholder="Notlarınızı yazın..."></textarea>';
+            root.querySelector('textarea').addEventListener('input', (e) => {
+                document.getElementById('responseInput').value = e.target.value;
+                document.getElementById('submitBtn').disabled = !e.target.value.trim();
+            });
+        }
+    </script>
+</body>
+
+</html>

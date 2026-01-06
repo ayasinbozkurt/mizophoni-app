@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mizofoni MVP</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #101422; color: #e6e9f2; margin: 0; padding: 20px; }
+    .panel { background: #1a2142; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+    input, select, textarea, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #2a3a72; background: #0b1229; color: #fff; }
+    button { cursor: pointer; background: #3651c7; border: none; }
+    button:hover { background: #4f64d7; }
+    .btn-danger { background: #a63953; }
+    .flex { display: flex; gap: 10px; }
+    .muted { color: #98a2b3; font-size: 14px; }
+    canvas { background: #0b1229; border-radius: 8px; margin-top: 10px; width: 100%; height: 200px; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Mizofoni MVP</h1>
+    <p class="muted">Günlük kayıt → öneri → kayıt sonrası değerlendirme</p>
+  </div>
+
+  <div class="panel">
+    <h2>1) Günlük BDT Kaydı</h2>
+    <form id="entryForm">
+      <label>Tetikleyici ses</label>
+      <select id="trigger" required>
+        <option value="">Seçin…</option>
+        <option value="chewing">Çiğneme</option>
+        <option value="clicking">Tıklatma</option>
+        <option value="breathing">Nefes</option>
+        <option value="other">Diğer</option>
+      </select>
+      <label>Distress (0-10)</label>
+      <input id="distressPre" type="number" min="0" max="10" value="5">
+      <label>Otomatik düşünce</label>
+      <input id="autoThought" type="text">
+      <label>Davranış</label>
+      <select id="behavior">
+        <option value="avoidance">Kaçınma</option>
+        <option value="anger">Öfke</option>
+        <option value="tolerate">Katlanma</option>
+      </select>
+      <button type="submit">Öneri Al</button>
+    </form>
+  </div>
+
+  <div class="panel" id="suggestionPanel" style="display:none;">
+    <h2>2) Öneri</h2>
+    <div id="suggestionText"></div>
+    <h3>Distress (sonra)</h3>
+    <input id="distressPost" type="number" min="0" max="10" value="3">
+    <h3>Fayda (0-10)</h3>
+    <input id="helpfulness" type="number" min="0" max="10" value="5">
+    <div class="flex">
+      <button id="saveBtn">Kaydet</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3) Geçmiş</h2>
+    <div id="history"></div>
+    <button id="wipe" class="btn-danger">Tüm verileri sil</button>
+  </div>
+
+  <div class="panel">
+    <h2>4) İlerleme Grafiği</h2>
+    <canvas id="progressChart" width="400" height="200"></canvas>
+    <p class="muted" id="avgDelta"></p>
+  </div>
+
+  <script>
+    const LS_KEY = 'mizofoni_data_v3';
+    function load() { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
+    function save(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+
+    const suggestionMap = {
+      chewing: 'Nefes 2-4-6 + 5-4-3-2-1 farkındalık egzersizi yap.',
+      clicking: 'Dikkatini farklı bir sese kaydır ve kısa nefes egzersizi dene.',
+      breathing: 'Kısa bir mola ver, ortam değiştir, gevşeme egzersizi uygula.',
+      other: 'Sakinleşmek için derin nefes al ve düşünceni yeniden çerçevele.'
+    };
+
+    document.getElementById('entryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const trigger = document.getElementById('trigger').value;
+      const distressPre = parseInt(document.getElementById('distressPre').value);
+      const autoThought = document.getElementById('autoThought').value || '';
+      const behavior = document.getElementById('behavior').value;
+      const suggestion = suggestionMap[trigger] || suggestionMap.other;
+      window.current = { id: Date.now(), ts: new Date().toISOString(), trigger, distressPre, suggestion, autoThought, behavior };
+      document.getElementById('suggestionText').innerText = suggestion;
+      document.getElementById('suggestionPanel').style.display = 'block';
+    });
+
+    // Sunucuya gönderim (FastAPI entegrasyonu)
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const record = Object.assign({}, window.current);
+      record.distressPost = parseInt(document.getElementById('distressPost').value);
+      record.helpfulness = parseInt(document.getElementById('helpfulness').value);
+      try {
+        const res = await fetch('http://localhost:8000/api/entry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Sunucu hatası: ' + res.status);
+        const body = await res.json();
+        const data = load(); data.push(record); save(data);
+        renderHistory(); drawChart();
+        alert('Kayıt sunucuya gönderildi ve masaüstüne kaydedildi.');
+      } catch (err) {
+        console.error(err);
+        alert('Sunucuya ulaşılamadı. Lütfen FastAPI sunucusunu çalıştır.');
+      }
+    });
+
+    document.getElementById('wipe').addEventListener('click', () => {
+      if (confirm('Tüm verileri silmek istiyor musunuz?')) {
+        localStorage.removeItem(LS_KEY);
+        renderHistory();
+        drawChart();
+      }
+    });
+
+    function renderHistory() {
+      const data = load();
+      const h = document.getElementById('history');
+      h.innerHTML = data.length ? data.map(d => `<p>${new Date(d.ts).toLocaleString()} - ${d.trigger} | Δ ${(d.distressPre - d.distressPost)}</p>`).join('') : '<p class="muted">Henüz veri yok.</p>';
+    }
+
+    function drawChart() {
+      const data = load();
+      const canvas = document.getElementById('progressChart');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (data.length === 0) {
+        ctx.fillStyle = '#98a2b3';
+        ctx.fillText('Henüz veri yok', 10, 50);
+        document.getElementById('avgDelta').innerText = '';
+        return;
+      }
+
+      const deltas = data.slice(-10).map(d => (d.distressPre - d.distressPost));
+      const avgDelta = (deltas.reduce((a, b) => a + b, 0) / deltas.length).toFixed(2);
+      document.getElementById('avgDelta').innerText = `Ortalama Δ (önce-sonra): ${avgDelta}`;
+
+      const maxAbs = Math.max(...deltas.map(Math.abs), 1);
+      const barWidth = canvas.width / deltas.length;
+      deltas.forEach((val, i) => {
+        const x = i * barWidth + 5;
+        const centerY = canvas.height / 2;
+        const norm = (val / maxAbs) * (canvas.height/2 - 10);
+        const height = Math.abs(norm);
+        ctx.fillStyle = val >= 0 ? '#2ecc71' : '#e74c3c';
+        if(val >= 0) ctx.fillRect(x, centerY - height, barWidth - 10, height); else ctx.fillRect(x, centerY, barWidth - 10, height);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(val, x + 5, centerY - (val>=0?height+4:-4));
+      });
+      ctx.strokeStyle = '#344466'; ctx.beginPath(); ctx.moveTo(0, canvas.height/2); ctx.lineTo(canvas.width, canvas.height/2); ctx.stroke();
+    }
+
+    renderHistory();
+    drawChart();
+  </script>
+</body>
+</html>

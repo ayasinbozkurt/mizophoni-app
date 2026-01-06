@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Günlük - Mizo-BDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;     /* min-height değil */
+            overflow: hidden;  /* sayfa scroll olmasın */
+        }
+
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0; /* daralmayı engelle */
+        }
+
+
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;  /* sadece içerik kayar */
+        }
+
+
+        .trigger-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .intensity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .intensity-high {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        .btn-logout {
+            margin-top: auto;
+            color: #ef4444;              /* var(--danger) da olur ama diary'de tanımlı değil */
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+        .btn-logout:hover{
+            opacity: 0.85;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 3rem;">Mizo-BDT</div>
+        <nav>
+            <a href="{% url 'home' %}" class="nav-item">Anasayfa</a>
+            <a href="{% url 'diary-page' %}" class="nav-item active">Günlük</a>
+            <a href="{% url 'bdt-guide-page' %}" class="nav-item">BDT </a>
+            <a href="{% url 'exercises-page' %}" class="nav-item">Egzersizler</a>
+            <a href="{% url 'stats-page' %}" class="nav-item">İstatistikler</a>
+            <a href="{% url 'exposure-therapy-page' %}" class="nav-item">Ses Terapi Odası </a>
+            <a href="{% url 'community-page' %}" class="nav-item">Topluluk</a> 
+            <a href="{% url 'ai-chat-page' %}" class="nav-item">AI Sohbet</a>
+        </nav>
+        <a href="/users/login/" class="btn-logout">Çıkış Yap</a>
+    </div>
+    <div class="main-content">
+        <h1>Tetikleyici Günlüğü</h1>
+
+        <!-- Trigger Ekleme Formu -->
+        <div class="trigger-card"
+            style="background-color: rgba(99, 102, 241, 0.05); border: 2px dashed rgba(99, 102, 241, 0.3); margin-bottom: 2rem;">
+            <h2 style="margin-top: 0; color: var(--primary);">Yeni Tetikleyici Ekle</h2>
+            <form id="triggerForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label for="soundSource" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Ses
+                            Kaynağı *</label>
+                        <input type="text" id="soundSource"
+                            placeholder="örn: Çatalın çatırdaması, Hapşırık, Yemek sesler" required
+                            style="width: 100%; padding: 0.75rem; background-color: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; color: var(--text); font-family: inherit;">
+                    </div>
+                    <div>
+                        <label for="intensity" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Yoğunluk
+                            (1-10) *</label>
+                        <input type="range" id="intensity" min="1" max="10" value="5" required
+                            style="width: 100%; cursor: pointer;">
+                        <small style="color: var(--text-muted);">Seçili: <span id="intensityValue">5</span>/10</small>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="emotionalResponse"
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Duygusal Tepki *</label>
+                    <textarea id="emotionalResponse"
+                        placeholder="Bu ses size nasıl hissettirdi? (Öfke, panik, kaygı, sinirlilik vb.)" required
+                        style="width: 100%; padding: 0.75rem; background-color: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; color: var(--text); font-family: inherit; min-height: 100px; resize: vertical;"></textarea>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="context" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Bağlam (İsteğe
+                        Bağlı)</label>
+                    <input type="text" id="context"
+                        placeholder="Nerede ve hangi koşullarda? (örn: Evde akşam yemeği sırasında)"
+                        style="width: 100%; padding: 0.75rem; background-color: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; color: var(--text); font-family: inherit;">
+                </div>
+
+                <button type="submit"
+                    style="background-color: var(--primary); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 1rem; transition: all 0.3s ease;"
+                    onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                    Tetikleyiciyi Kaydet
+                </button>
+            </form>
+            <div id="formMessage" style="margin-top: 1rem; padding: 0.75rem; border-radius: 0.5rem; display: none;">
+            </div>
+        </div>
+
+        <!-- Kaydedilen Tetikleyiciler -->
+        <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Kayıtlı Tetikleyiciler</h2>
+        <div id="triggersContainer">
+            {% for trigger in triggers %}
+            <div class="trigger-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0 0 0.5rem 0; color: var(--primary); font-size: 1.2rem;">
+                            {{trigger.sound_source}}</h3>
+                        {% if trigger.context %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.5rem 0;">📍 {{trigger.context}}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <span class="intensity-badge"
+                        style="{% if trigger.intensity >= 7 %}background-color: rgba(239, 68, 68, 0.1); color: #ef4444;{% elif trigger.intensity >= 4 %}background-color: rgba(251, 146, 60, 0.1); color: #fb923c;{% else %}background-color: rgba(34, 197, 94, 0.1); color: #22c55e;{% endif %}">
+                        Yoğunluk: {{trigger.intensity}}/10
+                    </span>
+                </div>
+                <p style="color: var(--text); margin: 1rem 0; line-height: 1.6;">💭 <strong>Duygusal Tepki:</strong>
+                    {{trigger.emotional_response}}</p>
+                <small style="color: var(--text-muted);">🕐 {{trigger.timestamp|date:"d M Y H:i"}}</small>
+            </div>
+            {% empty %}
+            <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                <p style="font-size: 1.1rem;">Henüz bir kayıt bulunmuyor.</p>
+                <p>Yukarıdaki form ile yeni bir tetikleyici ekleyerek başlayabilirsiniz.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Intensity slider değeri göster
+        document.getElementById('intensity').addEventListener('input', function () {
+            document.getElementById('intensityValue').textContent = this.value;
+        });
+
+        // Form gönderme
+        document.getElementById('triggerForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const soundSource = document.getElementById('soundSource').value;
+            const intensity = document.getElementById('intensity').value;
+            const emotionalResponse = document.getElementById('emotionalResponse').value;
+            const context = document.getElementById('context').value;
+
+            const formMessage = document.getElementById('formMessage');
+
+            try {
+                // CSRF Token al
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]') ?
+                    document.querySelector('[name=csrfmiddlewaretoken]').value :
+                    getCookie('csrftoken');
+
+                const response = await fetch('/api/diary/triggers/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        sound_source: soundSource,
+                        intensity: parseInt(intensity),
+                        emotional_response: emotionalResponse,
+                        context: context || null
+                    })
+                });
+
+                if (response.ok) {
+                    formMessage.style.display = 'block';
+                    formMessage.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+                    formMessage.style.color = '#22c55e';
+                    formMessage.textContent = '✓ Tetikleyici başarıyla kaydedildi!';
+
+                    // Formu sıfırla
+                    document.getElementById('triggerForm').reset();
+                    document.getElementById('intensityValue').textContent = '5';
+
+                    // Sayfayı 1 saniye sonra yenile
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    const errorData = await response.json();
+                    formMessage.style.display = 'block';
+                    formMessage.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                    formMessage.style.color = '#ef4444';
+                    formMessage.textContent = '✗ Hata: ' + (errorData.detail || 'Kaydedilmedi');
+                }
+            } catch (error) {
+                formMessage.style.display = 'block';
+                formMessage.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                formMessage.style.color = '#ef4444';
+                formMessage.textContent = '✗ Ağ hatası: ' + error.message;
+            }
+        });
+
+        // CSRF Token almak için helper function
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+
+</html>

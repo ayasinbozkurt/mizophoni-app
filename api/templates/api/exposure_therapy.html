@@ -1,0 +1,970 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maruz Kalma & Ses Harmanlama Terapisi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/6.3.0/wavesurfer.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <style>
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse-soft {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes gradient-shift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin-slow {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0f172a, #1e293b);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.4s ease-out;
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .circular-progress {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: conic-gradient(#6366f1 0deg,
+                    #6366f1 var(--progress),
+                    rgba(99, 102, 241, 0.2) var(--progress),
+                    rgba(99, 102, 241, 0.2) 360deg);
+            position: relative;
+        }
+
+        .circular-progress::after {
+            content: '';
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            background: #0f172a;
+        }
+
+        .circular-progress span {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .slider-thumb {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .sound-wave {
+            height: 60px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.3), transparent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 10px;
+        }
+
+        .wave-bar {
+            width: 4px;
+            background: linear-gradient(180deg, #6366f1, #a855f7);
+            border-radius: 2px;
+            opacity: 0.6;
+            animation: wave 0.6s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                height: 20%;
+            }
+
+            50% {
+                height: 100%;
+            }
+        }
+
+        .wave-bar:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .wave-bar:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .wave-bar:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .wave-bar:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .wave-bar:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .wave-bar:nth-child(6) {
+            animation-delay: 0.5s;
+        }
+
+        .safe-zone-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .safe-zone-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(34, 197, 94, 0.2);
+            transition: left 0.3s;
+        }
+
+        .safe-zone-btn:hover::before {
+            left: 100%;
+        }
+
+        .tolerance-meter {
+            @apply w-full h-3 bg-slate-700 rounded-full overflow-hidden;
+        }
+
+        .tolerance-fill {
+            @apply h-full transition-all duration-500;
+            background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+        }
+
+        .session-card {
+            @apply p-6 rounded-xl border border-indigo-500/30 bg-slate-800/50 backdrop-blur-sm transition-all hover:border-indigo-400/50;
+        }
+
+        .sound-selection-btn {
+            @apply px-4 py-3 rounded-lg border-2 border-slate-600 bg-slate-700/30 text-slate-300 cursor-pointer transition-all hover:border-indigo-400/50 hover:bg-slate-700/50;
+        }
+
+        .sound-selection-btn.active {
+            @apply border-indigo-400 bg-indigo-500/20 text-indigo-200 shadow-lg shadow-indigo-500/20;
+        }
+
+        .tab-btn {
+            @apply px-6 py-3 font-semibold transition-all rounded-lg;
+        }
+
+        .tab-btn.active {
+            @apply bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg shadow-indigo-500/30;
+        }
+
+        .tab-btn.inactive {
+            @apply bg-slate-700/30 text-slate-400 hover:bg-slate-700/50;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen text-slate-100">
+    <div id="app">
+        <!-- Header -->
+        <div class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-indigo-500/30">
+            <div class="max-w-6xl mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1
+                            class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                            🎯 Maruz Kalma & Ses Harmanlama
+                        </h1>
+                        <p class="text-sm text-slate-400 mt-1">Kontrollü ortamda tetikleyici seslere tolerans geliştir
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400">Tolerans Puanı</p>
+                            <p class="text-3xl font-bold text-indigo-400" id="tolerance-score">0</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="{% url 'bdt-guide-page' %}"
+                                class="px-4 py-2 bg-slate-700/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-indigo-300 transition-all text-sm font-semibold">
+                                🧠 BDT
+                            </a>
+                            <a href="{% url 'exercises-page' %}"
+                                class="px-4 py-2 bg-slate-700/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-indigo-300 transition-all text-sm font-semibold">
+                                📚 Modüller
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-slate-800/50 border-b border-indigo-500/30 px-4 py-4 backdrop-blur-sm sticky top-20 z-40">
+            <div class="max-w-6xl mx-auto flex gap-4">
+                <button id="gradual-tab" class="tab-btn active" onclick="switchTab('gradual')">
+                    📈 Kademeli Maruz Kalma
+                </button>
+                <button id="blending-tab" class="tab-btn inactive" onclick="switchTab('blending')">
+                    🎵 Ses Harmanlama
+                </button>
+                <button id="history-tab" class="tab-btn inactive" onclick="switchTab('history')">
+                    📊 İlerleme
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <!-- TAB 1: Gradual Exposure -->
+            <div id="gradual-tab-content" class="animate-slide-in">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Sound Selection Panel -->
+                    <div class="session-card">
+                        <h2 class="text-2xl font-bold text-indigo-300 mb-4">🔊 Tetikleyici Sesi Seç</h2>
+                        <div class="space-y-3 mb-6">
+                            <p class="text-slate-400 text-sm">Hangi sese maruz kalmak istiyorsun?</p>
+                            <div id="sound-library" class="space-y-2">
+                                <button class="sound-selection-btn active" data-sound="chewing"
+                                    onclick="selectSound('chewing')">
+                                    👄 Sakız Çiğneme
+                                </button>
+                                <button class="sound-selection-btn" data-sound="tapping"
+                                    onclick="selectSound('tapping')">
+                                    👆 Kalem/Parmak Tıkırtısı
+                                </button>
+                                <button class="sound-selection-btn" data-sound="breathing"
+                                    onclick="selectSound('breathing')">
+                                    💨 Ağır Nefes Alma
+                                </button>
+                                <button class="sound-selection-btn" data-sound="typing" onclick="selectSound('typing')">
+                                    ⌨️ Tuş Takırtısı
+                                </button>
+                                <button class="sound-selection-btn" data-sound="sniffing"
+                                    onclick="selectSound('sniffing')">
+                                    👃 Burun Çekme
+                                </button>
+                                <button class="sound-selection-btn" data-sound="slurping"
+                                    onclick="selectSound('slurping')">
+                                    🥤 Yutkunma Sesi
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                            <p class="text-blue-200 text-sm">
+                                💡 <strong>İpucu:</strong> En rahatsız olduğun sesin düşük seviyeden başlayarak
+                                yavaş yavaş toleransını artır. Her seans bir başarıdır!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Session Control Panel -->
+                    <div class="session-card">
+                        <h2 class="text-2xl font-bold text-indigo-300 mb-4">⏱️ Seans Kontrolü</h2>
+
+                        <!-- Timer Setup -->
+                        <div class="mb-8">
+                            <label class="block text-slate-300 font-semibold mb-3">Ne Kadar Süre? (saniye)</label>
+                            <div class="flex gap-3">
+                                <input type="range" id="duration-slider" min="30" max="600" value="120" step="30"
+                                    class="flex-1 h-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full appearance-none cursor-pointer" />
+                            </div>
+                            <div class="flex justify-between items-center mt-3">
+                                <span class="text-slate-400 text-sm">30 saniye</span>
+                                <span id="duration-display" class="text-2xl font-bold text-indigo-400">2 min</span>
+                                <span class="text-slate-400 text-sm">10 dakika</span>
+                            </div>
+                        </div>
+
+                        <!-- Session Status -->
+                        <div class="mb-6">
+                            <p class="text-slate-400 text-sm mb-3">Hazır mısın?</p>
+                            <div class="flex gap-3">
+                                <button id="start-btn" onclick="startSession()"
+                                    class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                                    ▶️ Sesi Başlat
+                                </button>
+                                <button id="stop-btn" onclick="stopSession()"
+                                    class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold text-white transition-all hidden">
+                                    ⏹️ Durdur
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Session Status -->
+                        <div id="session-status" class="p-3 bg-slate-700/30 border border-slate-600 rounded-lg hidden">
+                            <p class="text-sm text-slate-300">
+                                <span class="font-semibold">Seans Durumu:</span>
+                                <span id="status-text">Hazırlanıyor...</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sound Volume Control Panel -->
+                <div class="session-card mt-8">
+                    <h2 class="text-2xl font-bold text-indigo-300 mb-6">🔉 Hassas Ses Kontrolü</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Tolerance Slider -->
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <label class="text-slate-300 font-semibold">Tolerans Seviyesi</label>
+                                <span id="tolerance-display" class="text-3xl font-bold text-emerald-400">0%</span>
+                            </div>
+                            <input type="range" id="tolerance-slider" min="0" max="100" value="0" step="1"
+                                class="w-full h-2 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 rounded-full appearance-none cursor-pointer"
+                                oninput="updateTolerance(this.value)" />
+                            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                <span>Sessiz (0%)</span>
+                                <span>Orta (50%)</span>
+                                <span>Maksimum (100%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Timer Circle -->
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="circular-progress" id="circular-timer">
+                                <span id="timer-display">2:00</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mt-4 text-center">Kalan Süre</p>
+                        </div>
+                    </div>
+
+                    <!-- Session Performance Feedback -->
+                    <div id="performance-section" class="hidden mt-8 pt-6 border-t border-slate-600">
+                        <h3 class="text-lg font-semibold text-indigo-300 mb-4">📈 Bu Seanstaki Gelişim</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-slate-400 text-sm mb-2">Ortalama Tolerans Seviyesi</p>
+                                <div class="tolerance-meter">
+                                    <div class="tolerance-fill" id="avg-tolerance-bar" style="width: 0%"></div>
+                                </div>
+                                <p id="avg-tolerance-text" class="text-indigo-400 font-semibold mt-1">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Sound Blending -->
+            <div id="blending-tab-content" class="hidden animate-slide-in">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Visualizer & Controls -->
+                    <div class="session-card md:col-span-3 text-center py-12">
+                        <div class="mb-8">
+                            <div
+                                class="w-20 h-20 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-2">Yeni Ses Terapi Odası</h3>
+                            <p class="text-slate-400 max-w-md mx-auto">Gelişmiş çift kanallı mikser, dinamik dalgalar ve
+                                odak modu ile tasarlanan yeni terapi deneyimini başlatın.</p>
+                        </div>
+                        <a href="{% url 'sound-blending-page' %}"
+                            class="inline-flex items-center gap-2 px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold transition-all hover:scale-105 shadow-lg shadow-indigo-600/20">
+                            Terapi Odasına Gir
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Progress History -->
+            <div id="history-tab-content" class="hidden animate-slide-in">
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <!-- Statistics -->
+                    <div class="session-card">
+                        <h2 class="text-2xl font-bold text-indigo-300 mb-6">📊 İstatistikler</h2>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-slate-400">Toplam Seanslar</span>
+                                    <span id="total-sessions" class="text-2xl font-bold text-indigo-400">0</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-slate-400">Ortalama Tolerans</span>
+                                    <span id="avg-tolerance" class="text-2xl font-bold text-emerald-400">0%</span>
+                                </div>
+                                <div class="tolerance-meter">
+                                    <div class="tolerance-fill" id="avg-tolerance-bar-history" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-slate-400">Kişisel Rekord</span>
+                                    <span id="personal-record" class="text-2xl font-bold text-purple-400">0%</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-slate-400">Bu Hafta Seans Sayısı</span>
+                                    <span id="week-sessions" class="text-2xl font-bold text-pink-400">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Sessions -->
+                    <div class="session-card">
+                        <h2 class="text-2xl font-bold text-indigo-300 mb-6">🕐 Son Seanslar</h2>
+                        <div id="recent-sessions-list" class="space-y-3">
+                            <p class="text-slate-400 text-sm">Henüz seans kaydı yok. Hadi başlayalım!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Chart -->
+                <div class="session-card">
+                    <h2 class="text-2xl font-bold text-indigo-300 mb-6">📈 Tolerans Gelişimi (Son 7 Gün)</h2>
+                    <div id="progress-chart" class="space-y-4">
+                        <p class="text-slate-400 text-sm">Veri bekleniyor...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post-Session Modal -->
+        <div id="feedback-modal"
+            class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-slate-800 border border-indigo-500/30 rounded-xl p-8 max-w-md w-full animate-slide-down">
+                <h2 class="text-2xl font-bold text-indigo-300 mb-4">🎉 Seans Tamamlandı!</h2>
+
+                <div class="mb-6">
+                    <label class="block text-slate-300 font-semibold mb-4">Şu anki rahatsızlık seviyen nedir?</label>
+                    <div class="flex gap-2">
+                        <input type="range" id="feedback-slider" min="1" max="10" value="5" step="1"
+                            class="flex-1 h-2 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 rounded-full appearance-none cursor-pointer" />
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 mt-2">
+                        <span>Çok İyi (1)</span>
+                        <span id="feedback-display">5</span>
+                        <span>Çok Kötü (10)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="submitFeedback()"
+                        class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all">
+                        ✓ Geri Bildirim Gönder
+                    </button>
+                    <button onclick="closeFeedbackModal()"
+                        class="w-full py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold text-white transition-all">
+                        ✕ Kapat
+                    </button>
+                    <a href="{% url 'bdt-guide-page' %}" class="block">
+                        <button
+                            class="w-full py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold text-slate-300 hover:text-indigo-300 transition-all">
+                            🧠 BDT Rehberine Git →
+                        </button>
+                    </a>
+                </div>
+
+                <!-- Tolerance Score Animation -->
+                <div id="score-animation"
+                    class="hidden mt-6 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-center">
+                    <p class="text-emerald-200 font-semibold">Tolerans Puanın Arttı!</p>
+                    <p id="score-increase" class="text-2xl font-bold text-emerald-400 mt-2">+10 Puan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentTab: 'gradual',
+            selectedSound: 'chewing',
+            selectedPositiveSound: 'white_noise',
+            selectedTriggerSound: 'chewing',
+            isSessionActive: false,
+            isBlendingActive: false,
+            sessionStartTime: null,
+            sessionEndTime: null,
+            totalSessionTime: 0,
+            toleranceData: [],
+            toleranceScore: parseInt(localStorage.getItem('toleranceScore') || '0'),
+            sessions: JSON.parse(localStorage.getItem('sessions') || '[]'),
+            currentAudio: null
+        };
+
+        const soundData = {
+            chewing: { id: 'chewing', url: 'https://huggingface.co/datasets/mskov/misophonia_Sounds/resolve/main/data/train/chew_368129__drummerman__chewing.wav' },
+            tapping: { id: 'tapping', url: "{% static 'api/sounds/pen-ticking-375547.mp3' %}" },
+            breathing: { id: 'breathing', url: 'https://huggingface.co/datasets/mskov/misophonia_Sounds/resolve/main/data/train/breathing_151206__owlstorm__female-breathing-heavily.wav' },
+            typing: { id: 'typing', url: "{% static 'api/sounds/key-by-key-mechanical-keyboard-14389.mp3' %}" },
+            sniffing: { id: 'sniffing', url: "{% static 'api/sounds/sniffing_sounds-75628.mp3' %}" },
+            slurping: { id: 'slurping', url: "{% static 'api/sounds/swallowing-104582.mp3' %}" }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTolerance(0);
+            updateDurationDisplay();
+            loadSessionHistory();
+            document.getElementById('tolerance-score').textContent = state.toleranceScore;
+        });
+
+        // Tab Switching
+        function switchTab(tab) {
+            state.currentTab = tab;
+
+            // Hide all tabs
+            document.querySelectorAll('[id$="-tab-content"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // Show selected tab
+            document.getElementById(tab + '-tab-content').classList.remove('hidden');
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('inactive');
+            });
+
+            document.getElementById(tab + '-tab').classList.add('active');
+            document.getElementById(tab + '-tab').classList.remove('inactive');
+        }
+
+        // Sound Selection
+        function selectSound(sound) {
+            state.selectedSound = sound;
+            document.querySelectorAll('#sound-library .sound-selection-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-sound="${sound}"]`).classList.add('active');
+
+            if (state.isSessionActive) {
+                // Switch sound mid-session
+                if (state.currentAudio) state.currentAudio.stop();
+                initAudio(sound, true);
+            }
+        }
+
+        function initAudio(soundId, autoPlay = false) {
+            const sound = soundData[soundId];
+            if (!sound) return;
+
+            state.currentAudio = new Howl({
+                src: [sound.url],
+                loop: true,
+                volume: document.getElementById('tolerance-slider').value / 100,
+                html5: true, // Use HTML5 audio for potentially long files/streaming
+                onloaderror: (id, err) => console.error("Audio Load Error:", err),
+                onplayerror: (id, err) => {
+                    console.error("Audio Play Error:", err);
+                    state.currentAudio.once('unlock', () => state.currentAudio.play());
+                }
+            });
+
+            if (autoPlay) {
+                state.currentAudio.play();
+            }
+        }
+
+        function selectPositiveSound(sound) {
+            state.selectedPositiveSound = sound;
+            document.querySelectorAll('[data-positive]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-positive="${sound}"]`).classList.add('active');
+        }
+
+        function selectTriggerSound(sound) {
+            state.selectedTriggerSound = sound;
+            document.querySelectorAll('[data-trigger]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-trigger="${sound}"]`).classList.add('active');
+        }
+
+        // Duration Slider
+        document.getElementById('duration-slider').addEventListener('input', function () {
+            updateDurationDisplay();
+        });
+
+        function updateDurationDisplay() {
+            const duration = parseInt(document.getElementById('duration-slider').value);
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            document.getElementById('duration-display').textContent =
+                minutes > 0 ? `${minutes} min` : `${seconds} sn`;
+        }
+
+        // Tolerance Control
+        function updateTolerance(value) {
+            document.getElementById('tolerance-display').textContent = value + '%';
+
+            // Color change based on value
+            const slider = document.getElementById('tolerance-slider');
+            if (value <= 30) {
+                slider.style.accentColor = '#10b981'; // emerald
+            } else if (value <= 60) {
+                slider.style.accentColor = '#f59e0b'; // amber
+            } else {
+                slider.style.accentColor = '#ef4444'; // red
+            }
+
+            state.toleranceData.push({
+                timestamp: new Date(),
+                value: parseInt(value)
+            });
+
+            if (state.currentAudio) {
+                state.currentAudio.volume(value / 100);
+            }
+        }
+
+        // Channel Volume Updates
+        function updateChannelVolume(channel, value) {
+            const displayId = `channel-${channel.toLowerCase()}-display`;
+            document.getElementById(displayId).textContent = value + '%';
+            updateBlendRatio();
+        }
+
+        function updateBlendRatio() {
+            const aVolume = document.getElementById('channel-a-volume').value;
+            const bVolume = document.getElementById('channel-b-volume').value;
+            document.getElementById('blend-ratio').textContent = `${aVolume}% - ${bVolume}%`;
+        }
+
+        // Session Management
+        let sessionTimer = null;
+        let remainingTime = 0;
+
+        function startSession() {
+            const duration = parseInt(document.getElementById('duration-slider').value);
+            remainingTime = duration;
+            state.isSessionActive = true;
+            state.sessionStartTime = new Date();
+            state.toleranceData = [];
+
+            // UI Updates
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('stop-btn').classList.remove('hidden');
+            document.getElementById('session-status').classList.remove('hidden');
+            document.getElementById('tolerance-slider').disabled = false;
+
+            // Audio
+            if (state.currentAudio) state.currentAudio.stop();
+            initAudio(state.selectedSound, true);
+
+            // Timer
+            updateTimerDisplay();
+            sessionTimer = setInterval(() => {
+                remainingTime--;
+                updateTimerDisplay();
+
+                if (remainingTime <= 0) {
+                    stopSession();
+                }
+            }, 1000);
+        }
+
+        function stopSession() {
+            state.isSessionActive = false;
+            state.sessionEndTime = new Date();
+            state.totalSessionTime = Math.round((state.sessionEndTime - state.sessionStartTime) / 1000);
+
+            clearInterval(sessionTimer);
+
+            // Audio
+            if (state.currentAudio) {
+                state.currentAudio.stop();
+            }
+
+            // UI Updates
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('stop-btn').classList.add('hidden');
+            document.getElementById('status-text').textContent = 'Tamamlandı!';
+
+            // Calculate stats
+            calculateSessionStats();
+
+            // Show feedback modal after a short delay
+            setTimeout(() => {
+                showFeedbackModal();
+            }, 500);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            document.getElementById('timer-display').textContent = timeString;
+
+            // Update circular progress
+            const duration = parseInt(document.getElementById('duration-slider').value);
+            const progress = ((duration - remainingTime) / duration) * 360;
+            document.getElementById('circular-timer').style.setProperty('--progress', progress + 'deg');
+
+            document.getElementById('status-text').textContent = `Devam ediyor... ${timeString}`;
+        }
+
+        function calculateSessionStats() {
+            if (state.toleranceData.length === 0) return;
+
+            const values = state.toleranceData.map(d => d.value);
+            const avgTolerance = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+            const maxTolerance = Math.max(...values);
+
+            document.getElementById('avg-tolerance-bar').style.width = avgTolerance + '%';
+            document.getElementById('avg-tolerance-text').textContent = avgTolerance + '%';
+            document.getElementById('performance-section').classList.remove('hidden');
+
+            // Save session
+            const session = {
+                date: new Date().toLocaleDateString('tr-TR'),
+                sound: state.selectedSound,
+                duration: state.totalSessionTime,
+                avgTolerance: avgTolerance,
+                maxTolerance: maxTolerance
+            };
+
+            state.sessions.push(session);
+            localStorage.setItem('sessions', JSON.stringify(state.sessions));
+
+            // Update tolerance score
+            const scoreIncrease = Math.round(avgTolerance / 10);
+            state.toleranceScore += scoreIncrease;
+            localStorage.setItem('toleranceScore', state.toleranceScore.toString());
+            document.getElementById('tolerance-score').textContent = state.toleranceScore;
+        }
+
+        // Blending Session
+        function startBlendingSession() {
+            state.isBlendingActive = true;
+            document.getElementById('blending-start-btn').classList.add('hidden');
+            document.getElementById('blending-stop-btn').classList.remove('hidden');
+            document.getElementById('safe-zone-btn').classList.remove('hidden');
+        }
+
+        function stopBlendingSession() {
+            state.isBlendingActive = false;
+            document.getElementById('blending-start-btn').classList.remove('hidden');
+            document.getElementById('blending-stop-btn').classList.add('hidden');
+            document.getElementById('safe-zone-btn').classList.add('hidden');
+        }
+
+        function activateSafeZone() {
+            // Tetikleyici sesi anında kapat
+            document.getElementById('channel-b-volume').value = 0;
+            document.getElementById('channel-b-display').textContent = '0%';
+            updateBlendRatio();
+
+            // Pozitif sesi maksimuma çıkar
+            document.getElementById('channel-a-volume').value = 100;
+            document.getElementById('channel-a-display').textContent = '100%';
+            updateBlendRatio();
+
+            // Feedback
+            alert('✓ Güvenli Bölgey Aktivseydi! Rahatla ve pozitif sesi dinle. İhtiyaç duyarsan tekrar başlayabilirsin.');
+        }
+
+        // Feedback Modal
+        function showFeedbackModal() {
+            document.getElementById('feedback-modal').classList.remove('hidden');
+            document.getElementById('feedback-slider').value = 5;
+            document.getElementById('feedback-display').textContent = 5;
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            loadSessionHistory();
+        }
+
+        function submitFeedback() {
+            const feedback = parseInt(document.getElementById('feedback-slider').value);
+
+            // Send to backend
+            fetch('/api/complete-session/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    session_type: 'exposure',
+                    duration: state.totalSessionTime
+                })
+            }).then(response => response.json())
+                .then(data => console.log('Session saved:', data))
+                .catch(err => console.error('Error saving session:', err));
+
+            // Show score animation
+            document.getElementById('score-animation').classList.remove('hidden');
+            const increase = Math.round((11 - feedback) * 5); // Daha iyi puanlar daha fazla puan verir
+            document.getElementById('score-increase').textContent = `+${increase} Puan`;
+
+            state.toleranceScore += increase;
+            localStorage.setItem('toleranceScore', state.toleranceScore.toString());
+            document.getElementById('tolerance-score').textContent = state.toleranceScore;
+
+            setTimeout(() => {
+                closeFeedbackModal();
+            }, 2000);
+        }
+
+        // History Management
+        document.getElementById('feedback-slider').addEventListener('input', function () {
+            document.getElementById('feedback-display').textContent = this.value;
+        });
+
+        function loadSessionHistory() {
+            const sessions = state.sessions;
+
+            // Update statistics
+            document.getElementById('total-sessions').textContent = sessions.length;
+
+            if (sessions.length > 0) {
+                const avgTolerance = Math.round(
+                    sessions.reduce((sum, s) => sum + s.avgTolerance, 0) / sessions.length
+                );
+                const maxTolerance = Math.max(...sessions.map(s => s.maxTolerance));
+                const weekSessions = sessions.filter(s => {
+                    const sessionDate = new Date(s.date);
+                    const weekAgo = new Date();
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    return sessionDate >= weekAgo;
+                }).length;
+
+                document.getElementById('avg-tolerance').textContent = avgTolerance + '%';
+                document.getElementById('avg-tolerance-bar-history').style.width = avgTolerance + '%';
+                document.getElementById('personal-record').textContent = maxTolerance + '%';
+                document.getElementById('week-sessions').textContent = weekSessions;
+            }
+
+            // Recent sessions
+            const recentList = document.getElementById('recent-sessions-list');
+            if (sessions.length > 0) {
+                recentList.innerHTML = sessions.slice(-5).reverse().map(s => `
+                    <div class="p-3 bg-slate-700/30 rounded-lg border border-slate-600">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">
+                                <span class="font-semibold text-indigo-400">📅 ${s.date}</span><br>
+                                <span class="text-slate-400">🔊 ${s.sound} | ⏱️ ${s.duration}sn | 📈 ${s.avgTolerance}%</span>
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+
+</html>

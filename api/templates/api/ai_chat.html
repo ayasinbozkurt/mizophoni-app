@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sohbet - Mizo-BDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;     /* min-height değil */
+            overflow: hidden;  /* sayfa scroll olmasın */
+        }
+
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0; /* daralmayı engelle */
+        }
+
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;  /* sadece içerik kayar */
+        }
+
+        .chat-container {
+            flex: 1;
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .chat-input {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 1rem;
+        }
+
+        input {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .btn-logout {
+            margin-top: auto;
+            color: #ef4444;              /* var(--danger) da olur ama diary'de tanımlı değil */
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+        .btn-logout:hover{
+            opacity: 0.85;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 3rem;">Mizo-BDT</div>
+        <nav>
+            <a href="{% url 'home' %}" class="nav-item">Anasayfa</a>
+            <a href="{% url 'diary-page' %}" class="nav-item">Günlük</a>
+            <a href="{% url 'bdt-guide-page' %}" class="nav-item">BDT </a>
+            <a href="{% url 'exercises-page' %}" class="nav-item">Egzersizler</a>
+            <a href="{% url 'stats-page' %}" class="nav-item">İstatistikler</a>
+            <a href="{% url 'exposure-therapy-page' %}" class="nav-item">Ses Terapi Odası </a> 
+            <a href="{% url 'community-page' %}" class="nav-item">Topluluk</a>
+            <a href="{% url 'ai-chat-page' %}" class="nav-item active">AI Sohbet</a>
+        </nav>
+        <a href="/users/login/" class="btn-logout">Çıkış Yap</a>
+
+    </div>
+    <div class="main-content">
+        <h1>AI Destek Asistanı</h1>
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div
+                    style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; max-width: 80%;">
+                    Merhaba! Ben senin AI asistanınım. Mizofoni ile başa çıkman için sana nasıl yardımcı olabilirim?
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Mesajınızı yazın...">
+                <button id="sendButton">Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.style.padding = '1rem';
+            div.style.borderRadius = '0.5rem';
+            div.style.marginBottom = '1rem';
+            div.style.maxWidth = '80%';
+
+            if (isUser) {
+                div.style.background = 'rgba(255, 255, 255, 0.05)';
+                div.style.marginLeft = 'auto';
+                div.style.border = '1px solid rgba(255, 255, 255, 0.1)';
+            } else {
+                div.style.background = 'rgba(99, 102, 241, 0.1)';
+                div.style.marginRight = 'auto';
+            }
+
+            div.textContent = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+
+            try {
+                const response = await fetch('/api/ai/chat/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                if (data.response) {
+                    addMessage(data.response);
+                } else {
+                    addMessage('Bir hata oluştu. Lütfen tekrar deneyin.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('Sunucuya bağlanılamadı.');
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>

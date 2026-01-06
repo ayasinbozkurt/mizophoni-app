@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egzersizler - Mizo-BDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;     /* min-height değil */
+            overflow: hidden;  /* sayfa scroll olmasın */
+        }
+
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0; /* daralmayı engelle */
+        }
+
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;  /* sadece içerik kayar */
+        }
+
+
+        .module-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .exercise-item {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn-start {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .btn-logout {
+            margin-top: auto;
+            color: #ef4444;              /* var(--danger) da olur ama diary'de tanımlı değil */
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+        .btn-logout:hover{
+            opacity: 0.85;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 3rem;">Mizo-BDT</div>
+        <nav>
+            <a href="{% url 'home' %}" class="nav-item">Anasayfa</a>
+            <a href="{% url 'diary-page' %}" class="nav-item">Günlük</a>
+            <a href="{% url 'bdt-guide-page' %}" class="nav-item">BDT</a>
+            <a href="{% url 'exercises-page' %}" class="nav-item active">Egzersizler</a>
+            <a href="{% url 'stats-page' %}" class="nav-item">İstatistikler</a>
+            <a href="{% url 'exposure-therapy-page' %}" class="nav-item">Ses Terapi Odası </a> 
+            <a href="{% url 'community-page' %}" class="nav-item">Topluluk</a>
+            <a href="{% url 'ai-chat-page' %}" class="nav-item">AI Sohbet</a>
+        </nav>
+        <a href="/users/login/" class="btn-logout">Çıkış Yap</a>
+
+    </div>
+
+    <div class="main-content">
+        <h1>Egzersizler</h1>
+
+        {% for module in modules %}
+            {% if module.title != "Öğrenme ve Farkındalık" %}
+                <div class="module-card">
+                    <h2>{{ module.title }}</h2>
+                    <p>{{ module.description }}</p>
+
+                    <div style="margin-top: 1.5rem;">
+                        {% for exercise in module.exercises.all %}
+                            {% if 'Otomatik Düşünce' in exercise.title %}
+                                {# Bu egzersizi Egzersizler sayfasında göstermiyoruz #}
+                            {% else %}
+                                <div class="exercise-item">
+                                    <span>{{ exercise.title }}</span>
+                                    <a href="{% url 'exercise-detail' exercise.id %}"
+                                       class="btn-start"
+                                       style="text-decoration: none;">Başla</a>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1016 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDT - Otomatik Düşünce Kaydı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutLeft {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+        }
+
+        @keyframes pulse-soft {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes gradient-shift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.4s ease-out;
+        }
+
+        .animate-slide-out {
+            animation: slideOutLeft 0.4s ease-in;
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0f172a, #1e293b);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+            border-color: rgba(129, 140, 248, 0.5);
+        }
+
+        .slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .slider-thumb:hover {
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.5);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .emotion-chip {
+            @apply px-4 py-2 rounded-full border-2 border-slate-600 bg-slate-700/30 text-slate-300 cursor-pointer transition-all hover:border-indigo-400/50 font-medium;
+        }
+
+        .emotion-chip.active {
+            @apply border-indigo-400 bg-indigo-500/20 text-indigo-200 shadow-lg shadow-indigo-500/20;
+        }
+
+        .progress-bar {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-badge {
+            @apply w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm transition-all;
+        }
+
+        .step-badge.active {
+            @apply bg-indigo-500/30 border border-indigo-400 text-indigo-200 shadow-lg shadow-indigo-500/20;
+        }
+
+        .step-badge.completed {
+            @apply bg-green-500/20 border border-green-500/50 text-green-200;
+        }
+
+        .step-badge.inactive {
+            @apply bg-slate-700/30 border border-slate-600 text-slate-400;
+        }
+
+        .thought-card {
+            @apply p-6 rounded-xl border-2 transition-all;
+        }
+
+        .thought-card.automatic {
+            @apply bg-red-500/10 border-red-500/30;
+        }
+
+        .thought-card.alternative {
+            @apply bg-green-500/10 border-green-500/30;
+        }
+
+        .distortion-tag {
+            @apply inline-block px-3 py-1 rounded-full bg-yellow-500/20 border border-yellow-500/30 text-yellow-200 text-xs font-semibold;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen text-slate-100">
+    <div id="app">
+        <!-- Header -->
+        <div class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-indigo-500/30">
+            <div class="max-w-5xl mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1
+                            class="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                            🧠 BDT Otomatik Düşünce Kaydı
+                        </h1>
+                        <p class="text-xs text-slate-400 mt-1">Tetiklenme olayını analiz et ve düşüncelerini dönüştür
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-400">Farkındalık Puanı</p>
+                        <p class="text-3xl font-bold text-indigo-400" id="awareness-score">0 ⭐</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-slate-800/50 border-b border-indigo-500/30 px-4 py-6 backdrop-blur-sm">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm font-semibold text-slate-300">Adım <span id="current-step-num">1</span> /
+                        6</span>
+                    <span class="text-sm text-indigo-400 font-medium" id="progress-percent">16%</span>
+                </div>
+                <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                    <div class="progress-bar h-full bg-gradient-to-r from-indigo-500 to-purple-500" id="progress-fill"
+                        style="width: 16.67%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="bg-slate-800/30 border-b border-slate-700/50 px-4 py-4 backdrop-blur-sm">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                    <div class="step-badge active" data-step="0">
+                        <div class="text-center">
+                            <div class="text-lg">●</div>
+                            <div class="text-xs hidden md:block">Olay</div>
+                        </div>
+                    </div>
+                    <div class="step-badge inactive" data-step="1">
+                        <div class="text-center">
+                            <div class="text-lg">2</div>
+                            <div class="text-xs hidden md:block">Tetikleyici</div>
+                        </div>
+                    </div>
+                    <div class="step-badge inactive" data-step="2">
+                        <div class="text-center">
+                            <div class="text-lg">3</div>
+                            <div class="text-xs hidden md:block">Duygu</div>
+                        </div>
+                    </div>
+                    <div class="step-badge inactive" data-step="3">
+                        <div class="text-center">
+                            <div class="text-lg">4</div>
+                            <div class="text-xs hidden md:block">Düşünce</div>
+                        </div>
+                    </div>
+                    <div class="step-badge inactive" data-step="4">
+                        <div class="text-center">
+                            <div class="text-lg">5</div>
+                            <div class="text-xs hidden md:block">Analiz</div>
+                        </div>
+                    </div>
+                    <div class="step-badge inactive" data-step="5">
+                        <div class="text-center">
+                            <div class="text-lg">6</div>
+                            <div class="text-xs hidden md:block">Alternatif</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-5xl mx-auto px-4 py-8">
+            <!-- Error Message -->
+            <div id="error-container" class="hidden">
+                <div class="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200 animate-slide-in">
+                    <p id="error-message"></p>
+                </div>
+            </div>
+
+            <!-- Step Content -->
+            <div id="step-content"
+                class="bg-slate-800/50 border border-indigo-500/30 rounded-2xl p-8 backdrop-blur-sm animate-slide-in">
+                <!-- Step 1: Event -->
+                <div class="step-panel active" data-step="0">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">📍 Adım 1: Tetiklenme Olayı</h2>
+                    <p class="text-slate-400 mb-6">Tetiklenmenin tam olarak nerede ve ne zaman olduğunu ayrıntılı bir
+                        şekilde anlatır mısın?</p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-2">Olay Açıklaması *</label>
+                            <textarea id="trigger_event"
+                                placeholder="Örn: Bugün öğle 12:30'da ofiste yemekhaneye gittiğimde masada oturan birinin çiğnemesi beni tetikledi..."
+                                class="w-full p-4 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 transition-all min-h-32 font-family-inter"></textarea>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-2">Saat *</label>
+                                <input type="time" id="event_time"
+                                    class="w-full p-3 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50" />
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-2">Mekan *</label>
+                                <input type="text" id="event_location" placeholder="Örn: Ofis, ev, metrobüs..."
+                                    class="w-full p-3 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="nextStep()"
+                        class="mt-8 w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                        Devam Et →
+                    </button>
+                </div>
+
+                <!-- Step 2: Trigger & Intensity -->
+                <div class="step-panel hidden" data-step="1">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">🔊 Adım 2: Tetikleyici Ses & Şiddet</h2>
+                    <p class="text-slate-400 mb-6">Hangi ses seni tetikledi? Ve ne kadar rahatsız ettin?</p>
+
+                    <div class="space-y-6">
+                        <!-- Sound Selection -->
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-3">Ses Türünü Seç *</label>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="sound-selector">
+                                <button
+                                    class="sound-btn card-hover p-4 rounded-lg border-2 border-slate-600 bg-slate-700/30 hover:border-indigo-400/50 transition-all"
+                                    data-sound="chewing">
+                                    <div class="text-3xl mb-2">👄</div>
+                                    <p class="text-sm font-semibold">Çiğneme</p>
+                                </button>
+                                <button
+                                    class="sound-btn card-hover p-4 rounded-lg border-2 border-slate-600 bg-slate-700/30 hover:border-indigo-400/50 transition-all"
+                                    data-sound="breathing">
+                                    <div class="text-3xl mb-2">💨</div>
+                                    <p class="text-sm font-semibold">Nefes Alışı</p>
+                                </button>
+                                <button
+                                    class="sound-btn card-hover p-4 rounded-lg border-2 border-slate-600 bg-slate-700/30 hover:border-indigo-400/50 transition-all"
+                                    data-sound="tapping">
+                                    <div class="text-3xl mb-2">👆</div>
+                                    <p class="text-sm font-semibold">Tıkırtı</p>
+                                </button>
+                                <button
+                                    class="sound-btn card-hover p-4 rounded-lg border-2 border-slate-600 bg-slate-700/30 hover:border-indigo-400/50 transition-all"
+                                    data-sound="typing">
+                                    <div class="text-3xl mb-2">⌨️</div>
+                                    <p class="text-sm font-semibold">Yazma/Klavye</p>
+                                </button>
+                                <button
+                                    class="sound-btn card-hover p-4 rounded-lg border-2 border-slate-600 bg-slate-700/30 hover:border-indigo-400/50 transition-all"
+                                    data-sound="other">
+                                    <div class="text-3xl mb-2">🔊</div>
+                                    <p class="text-sm font-semibold">Diğer</p>
+                                </button>
+                            </div>
+                            <input type="text" id="sound_source" placeholder="Ses türü buraya yazılacak..."
+                                class="w-full mt-4 p-3 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 hidden"
+                                readonly />
+                        </div>
+
+                        <!-- Intensity Slider -->
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <label class="text-slate-300 font-medium">Rahatsızlık Şiddeti *</label>
+                                <span class="text-3xl font-bold text-indigo-400" id="intensity-display">5</span>
+                            </div>
+                            <input type="range" id="intensity_score" min="1" max="10" value="5"
+                                class="w-full h-2 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 rounded-full appearance-none cursor-pointer" />
+                            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                <span>Hafif (1)</span>
+                                <span>Orta (5-6)</span>
+                                <span>Şiddetli (10)</span>
+                            </div>
+                        </div>
+
+                        <!-- Intensity Description -->
+                        <div id="intensity-desc"
+                            class="p-4 rounded-lg border bg-green-500/10 border-green-500/30 text-green-200">
+                            😊 Az rahatsız edici seviye
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="prevStep()"
+                            class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold transition-all">
+                            ← Geri
+                        </button>
+                        <button onclick="nextStep()"
+                            class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                            Devam Et →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Emotions -->
+                <div class="step-panel hidden" data-step="2">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">💭 Adım 3: Duygular & Şiddet</h2>
+                    <p class="text-slate-400 mb-6">O an ne hissettin? Birden fazla duygu seçebilirsin.</p>
+
+                    <div class="space-y-6">
+                        <!-- Emotion Selection -->
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-3">Duygularını Seç *</label>
+                            <div class="flex flex-wrap gap-3" id="emotion-selector">
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Öfke">😠
+                                    Öfke</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Kaygı">😰
+                                    Kaygı</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="İğrenme">🤢
+                                    İğrenme</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Çaresizlik">😔
+                                    Çaresizlik</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Panik">😱
+                                    Panik</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Utanç">😳
+                                    Utanç</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Hayal Kırıklığı">😞
+                                    Hayal Kırıklığı</button>
+                                <button type="button" class="emotion-btn emotion-chip" data-emotion="Mutsuzluk">😢
+                                    Mutsuzluk</button>
+                            </div>
+                            <input type="hidden" id="emotions" value="" />
+                        </div>
+
+                        <!-- Physical Responses -->
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-3">Bedensel Tepkiler (İsteğe
+                                Bağlı)</label>
+                            <textarea id="physical_response"
+                                placeholder="Örn: Çenem sıkıldı, yüzüm kızardı, kalp atışım hızlandı..."
+                                class="w-full p-4 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 min-h-24"></textarea>
+                        </div>
+
+                        <!-- Overall Intensity -->
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <label class="text-slate-300 font-medium">Genel Duygusal Şiddet *</label>
+                                <span class="text-3xl font-bold text-indigo-400" id="emotion-intensity-display">5</span>
+                            </div>
+                            <input type="range" id="emotion_intensity" min="1" max="10" value="5"
+                                class="w-full h-2 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 rounded-full appearance-none cursor-pointer" />
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="prevStep()"
+                            class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold transition-all">
+                            ← Geri
+                        </button>
+                        <button onclick="nextStep()"
+                            class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                            Devam Et →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Automatic Thought -->
+                <div class="step-panel hidden" data-step="3">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">⚡ Adım 4: Otomatik Düşünce</h2>
+                    <p class="text-slate-400 mb-6">O ses geldiğinde zihninden ışık hızıyla geçen ilk cümle neydi?</p>
+
+                    <div class="space-y-4">
+                        <textarea id="automatic_thought"
+                            placeholder="Örn: Beni bilerek rahatsız etmek için yapıyor... Bunu hiçbir zaman tolere edemeyeceğim... Artık kontrolümü kaybedeceğim..."
+                            class="w-full p-4 bg-slate-700/50 border border-indigo-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 min-h-40 font-family-inter"></textarea>
+
+                        <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                            <p class="text-blue-200 text-sm">
+                                💡 <strong>İpucu:</strong> Düşüncenizi yazarken ne kadar gerçekçi olduğunu düşünmeyin.
+                                Sadece aklınızdan geçen ilk şeyi yazın.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="prevStep()"
+                            class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold transition-all">
+                            ← Geri
+                        </button>
+                        <button onclick="nextStep()"
+                            class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                            Devam Et ve AI'nın Analiz Etmesini İste →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Cognitive Distortion Analysis -->
+                <div class="step-panel hidden" data-step="4">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">🔍 Adım 5: Bilişsel Çarpıtma Analizi</h2>
+                    <p class="text-slate-400 mb-6">AI'nın tespit ettiği çarpıtma türünü görelim.</p>
+
+                    <div id="analysis-loading" class="space-y-4">
+                        <div
+                            class="p-4 bg-indigo-500/10 border border-indigo-500/30 rounded-lg text-indigo-200 animate-pulse-soft">
+                            ⏳ AI analiz yapılıyor...
+                        </div>
+                    </div>
+
+                    <div id="analysis-content" class="hidden space-y-6">
+                        <!-- Automatic Thought Card -->
+                        <div class="thought-card automatic">
+                            <p class="text-red-200 font-semibold mb-2">Otomatik Düşünceniz:</p>
+                            <p id="display-automatic-thought" class="text-slate-100 italic"></p>
+                        </div>
+
+                        <!-- Distortion Info -->
+                        <div>
+                            <p class="text-slate-300 font-semibold mb-3">Tespit Edilen Bilişsel Çarpıtma:</p>
+                            <div id="distortion-analysis" class="space-y-3">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Distortion Definition -->
+                        <div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                            <p id="distortion-explanation" class="text-yellow-200 text-sm"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="prevStep()"
+                            class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold transition-all">
+                            ← Geri
+                        </button>
+                        <button onclick="nextStep()"
+                            class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-indigo-500/30 active:scale-95">
+                            Devam Et →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 6: Alternative Thought -->
+                <div class="step-panel hidden" data-step="5">
+                    <h2 class="text-3xl font-bold text-indigo-300 mb-3">✨ Adım 6: Alternatif Düşünce</h2>
+                    <p class="text-slate-400 mb-6">Şimdi daha nötr ve gerçekçi bir düşünce oluşturalım.</p>
+
+                    <div class="space-y-6">
+                        <!-- Comparison Cards -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="thought-card automatic">
+                                <p class="text-red-200 font-semibold mb-3">❌ Otomatik Düşünce:</p>
+                                <p id="compare-automatic" class="text-slate-100 italic text-sm"></p>
+                            </div>
+                            <div class="thought-card alternative">
+                                <p class="text-green-200 font-semibold mb-3">✅ Alternatif Düşünce:</p>
+                                <textarea id="alternative_thought"
+                                    placeholder="Örn: Bu ses doğal bir biyolojik süreç, bana karşı değil. Zor olsa da birkaç dakika tolerate edebilirim. Bu durum kontrol dışı ama ben kontrol haldeydim..."
+                                    class="w-full p-3 bg-slate-700/50 border border-green-500/30 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-400/50 min-h-32 text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Tips -->
+                        <div class="p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+                            <p class="text-green-200 text-sm">
+                                💡 <strong>İpucu:</strong> Alternatif düşünceler:
+                            </p>
+                            <ul class="text-green-200 text-sm mt-2 space-y-1 ml-4 list-disc">
+                                <li>Daha gerçekçi olmalıdır (polyannaish değil)</li>
+                                <li>Olumsuz duygularını tamamen ortadan kaldırmasa da azaltmalıdır</li>
+                                <li>Size inandığınız şeyler olmalıdır</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex gap-4">
+                        <button onclick="prevStep()"
+                            class="flex-1 py-3 bg-slate-700/50 hover:bg-slate-700 rounded-lg font-semibold transition-all">
+                            ← Geri
+                        </button>
+                        <button onclick="completeBDT()"
+                            class="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg font-semibold text-white transition-all hover:shadow-lg hover:shadow-green-500/30 active:scale-95">
+                            ✓ Tamamla ve Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div id="completion-summary"
+                class="hidden mt-8 p-6 bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/50 rounded-xl">
+                <div class="flex items-start gap-4">
+                    <div class="text-4xl">🎉</div>
+                    <div class="flex-1">
+                        <h3 class="text-xl font-bold text-green-200 mb-4">Tebrikler! Kaydınız Tamamlandı</h3>
+                        <div id="final-summary" class="space-y-2 text-sm text-slate-200 mb-6"></div>
+
+                        <!-- Next Steps -->
+                        <div class="mt-6 p-4 bg-slate-800/50 rounded-lg border border-indigo-500/30 mb-6">
+                            <p class="text-indigo-300 font-semibold mb-3">📈 Sonraki Adım: Maruz Kalma Terapisi</p>
+                            <p class="text-slate-300 text-sm mb-4">
+                                Otomatik düşüncelerini tanıdığına göre, şimdi tetikleyici seslere karşı tolerans
+                                geliştirme zamanı!
+                                Maruz Kalma Terapisinde iki teknik kullanarak kontrollü şekilde ilerleme
+                                kaydedebilirsin.
+                            </p>
+                            <a href="/api/exposure-therapy/"
+                                class="inline-block px-6 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 rounded-lg text-white font-semibold transition-all">
+                                🎯 Maruz Kalma Terapisine Git →
+                            </a>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="location.reload()"
+                                class="flex-1 px-6 py-2 bg-green-500/30 hover:bg-green-500/40 border border-green-500/50 rounded-lg text-green-200 font-semibold transition-all">
+                                ↻ Yeni Kayıt Başlat
+                            </button>
+                            <a href="{% url 'exercises-page' %}" class="flex-1">
+                                <button
+                                    class="w-full px-6 py-2 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 font-semibold transition-all">
+                                    📚 Modüllere Dön
+                                </button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentStep: 0,
+            bdtData: {
+                trigger_event: '',
+                event_time: '',
+                event_location: '',
+                sound_source: '',
+                intensity_score: 5,
+                emotions: [],
+                physical_response: '',
+                emotion_intensity: 5,
+                automatic_thought: '',
+                cognitive_distortion: null,
+                distortion_explanation: '',
+                alternative_thought: ''
+            },
+            awarenessScore: 0
+        };
+
+        // DOM Elements
+        const steps = document.querySelectorAll('.step-panel');
+        const errorContainer = document.getElementById('error-container');
+        const errorMessage = document.getElementById('error-message');
+        const soundSelector = document.getElementById('sound-selector');
+        const emotionSelector = document.getElementById('emotion-selector');
+        const intensitySlider = document.getElementById('intensity_score');
+        const intensityDisplay = document.getElementById('intensity-display');
+        const intensityDesc = document.getElementById('intensity-desc');
+        const emotionIntensitySlider = document.getElementById('emotion_intensity');
+        const emotionIntensityDisplay = document.getElementById('emotion-intensity-display');
+        const awarenessScoreElement = document.getElementById('awareness-score');
+        const currentStepNum = document.getElementById('current-step-num');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressFill = document.getElementById('progress-fill');
+
+        // Event Listeners
+        soundSelector.addEventListener('click', (e) => {
+            const btn = e.target.closest('.sound-btn');
+            if (!btn) return;
+
+            soundSelector.querySelectorAll('.sound-btn').forEach(b => {
+                b.classList.remove('border-indigo-400', 'bg-indigo-500/20', 'text-indigo-200', 'shadow-lg', 'shadow-indigo-500/20');
+                b.classList.add('border-slate-600', 'bg-slate-700/30');
+            });
+
+            btn.classList.add('border-indigo-400', 'bg-indigo-500/20', 'text-indigo-200', 'shadow-lg', 'shadow-indigo-500/20');
+            btn.classList.remove('border-slate-600', 'bg-slate-700/30');
+
+            const sound = btn.dataset.sound;
+            document.getElementById('sound_source').value = sound === 'other' ? 'Diğer' : sound;
+            state.bdtData.sound_source = sound;
+        });
+
+        emotionSelector.addEventListener('click', (e) => {
+            e.preventDefault();
+            const btn = e.target.closest('.emotion-btn');
+            if (!btn) return;
+
+            btn.classList.toggle('active');
+            updateEmotionsArray();
+        });
+
+        intensitySlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            state.bdtData.intensity_score = value;
+            intensityDisplay.textContent = value;
+            updateIntensityDescription(value);
+        });
+
+        emotionIntensitySlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            state.bdtData.emotion_intensity = value;
+            emotionIntensityDisplay.textContent = value;
+        });
+
+        // Functions
+        function updateEmotionsArray() {
+            const selected = Array.from(emotionSelector.querySelectorAll('.emotion-btn.active'))
+                .map(btn => btn.dataset.emotion);
+            state.bdtData.emotions = selected;
+            document.getElementById('emotions').value = selected.join(', ');
+        }
+
+        function updateIntensityDescription(value) {
+            if (value <= 3) {
+                intensityDesc.innerHTML = '😊 Az rahatsız edici seviye';
+                intensityDesc.className = 'p-4 rounded-lg border bg-green-500/10 border-green-500/30 text-green-200';
+            } else if (value <= 6) {
+                intensityDesc.innerHTML = '😐 Orta seviye rahatsızlık';
+                intensityDesc.className = 'p-4 rounded-lg border bg-yellow-500/10 border-yellow-500/30 text-yellow-200';
+            } else {
+                intensityDesc.innerHTML = '😠 Yüksek seviye rahatsızlık';
+                intensityDesc.className = 'p-4 rounded-lg border bg-red-500/10 border-red-500/30 text-red-200';
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorContainer.classList.remove('hidden');
+            setTimeout(() => errorContainer.classList.add('hidden'), 5000);
+        }
+
+        function hideError() {
+            errorContainer.classList.add('hidden');
+        }
+
+        function updateStepUI() {
+            // Update step badges
+            document.querySelectorAll('.step-badge').forEach((badge, index) => {
+                badge.classList.remove('active', 'completed', 'inactive');
+                if (index === state.currentStep) {
+                    badge.classList.add('active');
+                    badge.querySelector('div').innerHTML = `<div class="text-lg">●</div>`;
+                } else if (index < state.currentStep) {
+                    badge.classList.add('completed');
+                    badge.querySelector('div').innerHTML = `<div class="text-lg">✓</div>`;
+                } else {
+                    badge.classList.add('inactive');
+                    badge.querySelector('div').innerHTML = `<div class="text-lg">${index + 1}</div>`;
+                }
+            });
+
+            // Update step content
+            steps.forEach((step, index) => {
+                if (index === state.currentStep) {
+                    step.classList.remove('hidden');
+                    step.classList.add('animate-slide-in');
+                } else {
+                    step.classList.add('hidden');
+                }
+            });
+
+            // Update progress bar
+            const progress = ((state.currentStep + 1) / steps.length) * 100;
+            progressFill.style.width = progress + '%';
+            currentStepNum.textContent = state.currentStep + 1;
+            progressPercent.textContent = Math.round(progress) + '%';
+        }
+
+        function nextStep() {
+            hideError();
+
+            // Validate current step
+            switch (state.currentStep) {
+                case 0:
+                    state.bdtData.trigger_event = document.getElementById('trigger_event').value;
+                    state.bdtData.event_time = document.getElementById('event_time').value;
+                    state.bdtData.event_location = document.getElementById('event_location').value;
+
+                    if (!state.bdtData.trigger_event.trim() || !state.bdtData.event_time || !state.bdtData.event_location) {
+                        showError('Lütfen tüm alanları doldurun.');
+                        return;
+                    }
+                    break;
+
+                case 1:
+                    if (!state.bdtData.sound_source) {
+                        showError('Lütfen bir ses türü seçin.');
+                        return;
+                    }
+                    break;
+
+                case 2:
+                    state.bdtData.physical_response = document.getElementById('physical_response').value;
+                    if (state.bdtData.emotions.length === 0) {
+                        showError('Lütfen en az bir duygu seçin.');
+                        return;
+                    }
+                    break;
+
+                case 3:
+                    state.bdtData.automatic_thought = document.getElementById('automatic_thought').value;
+                    if (!state.bdtData.automatic_thought.trim()) {
+                        showError('Lütfen otomatik düşüncenizi yazın.');
+                        return;
+                    }
+                    // Call AI API
+                    analyzeWithAI();
+                    return;
+
+                case 4:
+                    // AI analysis already done
+                    break;
+
+                case 5:
+                    return; // This is the last step
+            }
+
+            if (state.currentStep < steps.length - 1) {
+                state.currentStep++;
+                updateStepUI();
+                addAwarenessPoints(10);
+            }
+        }
+
+        function prevStep() {
+            if (state.currentStep > 0) {
+                state.currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function addAwarenessPoints(points) {
+            state.awarenessScore += points;
+            awarenessScoreElement.textContent = state.awarenessScore + ' ⭐';
+        }
+
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function analyzeWithAI() {
+            const analysisLoading = document.getElementById('analysis-loading');
+            const analysisContent = document.getElementById('analysis-content');
+
+            // Move to next step
+            if (state.currentStep < steps.length - 1) {
+                state.currentStep++;
+                updateStepUI();
+                addAwarenessPoints(10);
+            }
+
+            // Show loading
+            analysisLoading.classList.remove('hidden');
+            analysisContent.classList.add('hidden');
+
+            try {
+                const csrfToken = getCookie('csrftoken');
+                const response = await fetch('/api/ai/cbt-guide/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        message: state.bdtData.automatic_thought,
+                        step: 'bilissel_carpitma',
+                        context: {
+                            trigger_event: state.bdtData.trigger_event,
+                            event_location: state.bdtData.event_location,
+                            event_time: state.bdtData.event_time,
+                            sound_source: state.bdtData.sound_source,
+                            intensity_score: state.bdtData.intensity_score,
+                            emotions: state.bdtData.emotions,
+                            physical_response: state.bdtData.physical_response,
+                            emotion_intensity: state.bdtData.emotion_intensity
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API hatası');
+                }
+
+                const data = await response.json();
+                state.bdtData.ai_response = data.response;
+
+                // Parse distortion from AI response
+                parseDistortionFromAI(data.response);
+
+                // Update UI
+                document.getElementById('display-automatic-thought').textContent = state.bdtData.automatic_thought;
+                analysisLoading.classList.add('hidden');
+                analysisContent.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('AI Error:', error);
+                // Provide default analysis
+                provideDefaultAnalysis();
+                analysisLoading.classList.add('hidden');
+                analysisContent.classList.remove('hidden');
+            }
+        }
+
+        function parseDistortionFromAI(response) {
+            // Extract distortion type from AI response - more comprehensive matching
+            const distortionTypes = [
+                { name: 'Zihin Okuma', keywords: ['zihin okuma', 'diğer insanların niyetlerini', 'bilerek', 'kasten'] },
+                { name: 'Felaketleştirme', keywords: ['felaketleştir', 'en kötü', 'asla', 'hiçbir zaman', 'imkansız'] },
+                { name: 'Ya Hep Ya Hiç', keywords: ['ya hep ya hiç', 'siyah-beyaz', 'tamamen', 'hiç düzelmeyecek'] },
+                { name: 'Kişiselleştirme', keywords: ['kişiselleştir', 'bana karşı', 'bana karşı yapılı', 'benim suçum'] },
+                { name: 'Genelleştirme', keywords: ['genelleştir', 'her zaman', 'her defasında'] },
+                { name: 'Büyütme/Küçültme', keywords: ['büyütm', 'küçültm', 'aşırı önemsem'] }
+            ];
+
+            const lowerResponse = response.toLowerCase();
+            let foundDistortion = 'Bilişsel Çarpıtma Tespit Edildi';
+
+            for (const type of distortionTypes) {
+                for (const keyword of type.keywords) {
+                    if (lowerResponse.includes(keyword)) {
+                        foundDistortion = type.name;
+                        break;
+                    }
+                }
+                if (foundDistortion !== 'Bilişsel Çarpıtma Tespit Edildi') break;
+            }
+
+            state.bdtData.cognitive_distortion = foundDistortion;
+            state.bdtData.distortion_explanation = response;
+
+            // Display in UI with better formatting
+            const analysisDiv = document.getElementById('distortion-analysis');
+            analysisDiv.innerHTML = `
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="distortion-tag">${foundDistortion}</span>
+                </div>
+            `;
+
+            document.getElementById('distortion-explanation').textContent = response;
+        }
+
+        function provideDefaultAnalysis() {
+            const thought = state.bdtData.automatic_thought.toLowerCase();
+            let distortion = 'Bilişsel Çarpıtma Tespit Edildi';
+            let explanation = '';
+
+            if (thought.includes('asla') || thought.includes('hiç') || thought.includes('imkansız')) {
+                distortion = 'Felaketleştirme';
+                explanation = 'Bu düşünce "felaketleştirme" türünde. En kötü senaryoyu düşünüyorsunuz ve olaylara kontrol dışı bir bakış açısı getiriyorsunuz.';
+            } else if (thought.includes('bana') || thought.includes('beni')) {
+                distortion = 'Kişiselleştirme';
+                explanation = 'Bu düşünce "kişiselleştirme" türünde. Kontrol dışında olan olayları kişiye almakta ve sorumluluk almaktasınız.';
+            } else if (thought.includes('bilerek') || thought.includes('kasten')) {
+                distortion = 'Zihin Okuma';
+                explanation = 'Bu düşünce "zihin okuma" türünde. Başkasının niyetlerini biliyor gibi davranıyorsunuz.';
+            }
+
+            state.bdtData.cognitive_distortion = distortion;
+            state.bdtData.distortion_explanation = explanation;
+
+            const analysisDiv = document.getElementById('distortion-analysis');
+            analysisDiv.innerHTML = `<div class="distortion-tag">${distortion}</div>`;
+
+            document.getElementById('distortion-explanation').textContent = explanation;
+        }
+
+        async function completeBDT() {
+            state.bdtData.alternative_thought = document.getElementById('alternative_thought').value;
+
+            if (!state.bdtData.alternative_thought.trim()) {
+                showError('Lütfen alternatif düşüncenizi yazın.');
+                return;
+            }
+
+            try {
+                // Save to database (optional)
+                const csrfToken = getCookie('csrftoken');
+                const response = await fetch('/api/cbt/automatic-thought-records/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        ...state.bdtData,
+                        created_at: new Date().toISOString()
+                    })
+                });
+
+                // Show completion summary
+                showCompletionSummary();
+                addAwarenessPoints(50); // Bonus for completion
+            } catch (error) {
+                console.error('Save error:', error);
+                showCompletionSummary(); // Show summary anyway
+            }
+        }
+
+        function showCompletionSummary() {
+            const stepContent = document.getElementById('step-content');
+            const completionSummary = document.getElementById('completion-summary');
+            const finalSummary = document.getElementById('final-summary');
+
+            stepContent.classList.add('hidden');
+            completionSummary.classList.remove('hidden');
+
+            const html = `
+                <p><strong>📍 Olay:</strong> ${state.bdtData.trigger_event}</p>
+                <p><strong>🔊 Tetikleyici:</strong> ${state.bdtData.sound_source} (Şiddet: ${state.bdtData.intensity_score}/10)</p>
+                <p><strong>💭 Duygular:</strong> ${state.bdtData.emotions.join(', ')}</p>
+                <p><strong>⚡ Otomatik Düşünce:</strong> "${state.bdtData.automatic_thought}"</p>
+                <p><strong>🔍 Bilişsel Çarpıtma:</strong> ${state.bdtData.cognitive_distortion}</p>
+                <p><strong>✨ Alternatif Düşünce:</strong> "${state.bdtData.alternative_thought}"</p>
+                <p><strong>⭐ Toplam Puanınız:</strong> ${state.awarenessScore} Farkındalık Puanı</p>
+            `;
+
+            finalSummary.innerHTML = html;
+        }
+
+        // Initialize
+        updateStepUI();
+        updateIntensityDescription(5);
+    </script>
+</body>
+
+</html>

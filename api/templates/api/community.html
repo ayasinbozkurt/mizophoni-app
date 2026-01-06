@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Topluluk (Anonim) - Mizo-BDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--card); border-right: 1px solid var(--border); padding: 2rem 1.25rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 2.5rem; letter-spacing: -0.025em; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; color: var(--muted); text-decoration: none; border-radius: 0.75rem; margin-bottom: 0.4rem; transition: all 0.2s ease; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background-color: rgba(99, 102, 241, 0.12); color: var(--primary); }
+        .btn-logout { margin-top: auto; color: var(--danger); text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; opacity: 0.8; transition: 0.2s; }
+        .btn-logout:hover { opacity: 1; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem 5%; overflow-y: auto; scroll-behavior: smooth; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+
+        .wrap { display: grid; gap: 32px; grid-template-columns: 380px 1fr; align-items: start; }
+
+        /* Profile */
+        .user-profile-wrapper { position: relative; }
+        .user-profile { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1.2rem; background: var(--card); border-radius: 100px; cursor: pointer; border: 1px solid var(--border); transition: 0.2s; }
+        .user-profile:hover { border-color: var(--primary); }
+        .avatar { width: 28px; height: 28px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: white; }
+        .profile-dropdown { position: absolute; top: 120%; right: 0; width: 200px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; display: none; z-index: 1000; box-shadow: 0 20px 40px rgba(0,0,0,0.4); animation: slideUp 0.2s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .profile-dropdown.active { display: block; }
+        .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--text); text-decoration: none; font-size: 0.9rem; transition: 0.2s; }
+        .dropdown-item:hover { background: rgba(255,255,255,0.05); color: var(--primary); }
+
+        /* Panels */
+        .post-panel { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; position: sticky; top: 20px; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; font-weight: 500; }
+
+        input, textarea, select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.6); color: var(--text); font-family: inherit; font-size: 0.95rem; transition: 0.2s; }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); background: rgba(15, 23, 42, 0.8); }
+
+        /* Tags Selector (Sol Panel - Yatay) */
+        .tags-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+        .tags-selector input { display: none; }
+        .tags-selector label { display: inline-block; padding: 8px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--muted); transition: all 0.2s ease; }
+        .tags-selector label:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .tags-selector input:checked + label { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+        /* Explore Filter (Sağ Panel - Dikey Liste) */
+        .explore-container { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 25px; }
+        
+        .filter-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            margin: 15px 0; 
+        }
+        
+        .filter-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            cursor: pointer; 
+            padding: 8px; 
+            border-radius: 8px; 
+            transition: 0.2s; 
+        }
+        .filter-item:hover { background: rgba(255,255,255,0.03); }
+        
+        .filter-item input[type="checkbox"] { 
+            width: 18px; 
+            height: 18px; 
+            accent-color: var(--primary); 
+            cursor: pointer; 
+            background: transparent;
+            margin: 0;
+        }
+        
+        .filter-item label { 
+            cursor: pointer; 
+            flex: 1; 
+            font-size: 0.9rem; 
+            color: var(--muted); 
+            font-weight: 500;
+        }
+        
+        .filter-item input:checked + label { 
+            color: var(--primary); 
+            font-weight: 600; 
+        }
+
+        .btn-filter-apply { width: 100%; background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-filter-apply:hover { background: var(--primary); color: white; }
+
+        /* Button Primary */
+        button[type="submit"].btn-primary { width: 100%; margin-top: 10px; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button[type="submit"].btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        /* Feed Cards */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 20px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); border-color: rgba(99, 102, 241, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .anon-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; margin-right: 12px; }
+        .pill { display: inline-flex; padding: 5px 12px; background: rgba(99,102,241,0.1); border-radius: 100px; color: var(--primary); font-size: 12px; margin-right: 8px; margin-bottom: 8px; font-weight: 500; }
+        .btn-helpful { background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); color: var(--success); padding: 10px 18px; border-radius: 12px; cursor: pointer; margin-top: 15px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-helpful:hover { background: var(--success); color: white; }
+        .empty-state { padding: 60px; text-align: center; border: 2px dashed var(--border); border-radius: 24px; color: var(--muted); }
+
+        @media(max-width: 1100px){ .wrap { grid-template-columns: 1fr; } .post-panel { position: static; } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">Mizo-BDT</div>
+        <nav>
+            <a href="{% url 'home' %}" class="nav-item"><i data-lucide="home"></i> Anasayfa</a>
+            <a href="{% url 'diary-page' %}" class="nav-item"><i data-lucide="book"></i> Günlük</a>
+            <a href="{% url 'bdt-guide-page' %}" class="nav-item"><i data-lucide="info"></i> BDT</a>
+            <a href="{% url 'exercises-page' %}" class="nav-item"><i data-lucide="activity"></i> Egzersizler</a>
+            <a href="{% url 'stats-page' %}" class="nav-item"><i data-lucide="bar-chart-3"></i> İstatistikler</a>
+            <a href="{% url 'exposure-therapy-page' %}" class="nav-item"><i data-lucide="mic"></i> Ses Odası</a> 
+            <a href="{% url 'community-page' %}" class="nav-item active"><i data-lucide="users"></i> Topluluk</a>
+            <a href="{% url 'ai-chat-page' %}" class="nav-item"><i data-lucide="message-square"></i> AI Sohbet</a>
+        </nav>
+        <a href="/users/login/" class="btn-logout"><i data-lucide="log-out"></i> Çıkış Yap</a>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <div>
+                <h1 style="margin:0; font-size: 1.8rem;">Topluluk Akışı</h1>
+                <p class="muted" style="margin-top: 4px;">Güvenli ve anonim bir deneyim alanı.</p>
+            </div>
+            
+            <div class="user-profile-wrapper" id="profileBtn">
+                <div class="user-profile">
+                    <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+                    <span style="font-size: 0.9rem; font-weight: 500;">{{ user.username }}</span>
+                    <i data-lucide="chevron-down" style="width: 16px; color: var(--muted);"></i>
+                </div>
+                <div class="profile-dropdown" id="profileMenu">
+                    <a href="{% url 'profile-settings-page' %}" class="dropdown-item"><i data-lucide="user"></i> Profilim</a>
+                    <a href="{% url 'settings-page' %}" class="dropdown-item"><i data-lucide="settings"></i> Ayarlar</a>
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 0;">
+                    <a href="/users/login/" class="dropdown-item" style="color: var(--danger)"><i data-lucide="log-out"></i> Çıkış Yap</a>
+                </div>
+            </div>
+        </header>
+
+        <div class="wrap">
+            <div class="post-panel">
+                <h2 style="font-size: 1.25rem; margin-top: 0; margin-bottom: 0.5rem;">Hikayeni Paylaş</h2>
+                <p class="muted" style="font-size: 0.9rem; margin-bottom: 1.5rem;">Zaferlerin başkalarına umut olabilir. Tamamen anonimdir.</p>
+                
+                <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Başlık</label>
+                    {{ form.title }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Deneyimlerin</label>
+                    {{ form.body }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategori Seç (İlgili olanları işaretle)</label>
+                    <div class="tags-selector">
+                        <input type="checkbox" name="secilen_etiketler" value="basari" id="cat1"><label for="cat1">🏆 Başarı</label>
+                        <input type="checkbox" name="secilen_etiketler" value="farkindalik" id="cat2"><label for="cat2">💡 Farkındalık</label>
+                        <input type="checkbox" name="secilen_etiketler" value="maruz-birakma" id="cat3"><label for="cat3">🧘 Maruz Bırakma</label>
+                        <input type="checkbox" name="secilen_etiketler" value="motivasyon" id="cat4"><label for="cat4">🌱 Motivasyon</label>
+                        <input type="checkbox" name="secilen_etiketler" value="soru" id="cat5"><label for="cat5">🤔 Tavsiye</label>
+                        <input type="checkbox" name="secilen_etiketler" value="surec" id="cat6"><label for="cat6">📉 Süreç</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Anonim Olarak Yayınla</button>
+            </form>
+            </div>
+
+            <div>
+                <div class="explore-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin:0; font-size: 1.1rem;">Keşfet</h3>
+                        <i data-lucide="search" style="width: 18px; color: var(--muted);"></i>
+                    </div>
+                    <p class="muted" style="font-size: 0.85rem; margin-top: 5px; margin-bottom: 0;">Konulara göre filtrele:</p>
+
+                    <form method="get" action="{% url 'community-page' %}">
+                        <div class="filter-list">
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="basari" id="f1" {% if 'basari' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f1">🏆 Başarı Hikayeleri</label>
+                            </div>
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="farkindalik" id="f2" {% if 'farkindalik' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f2">💡 Farkındalık ve Analiz</label>
+                            </div>
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="maruz-birakma" id="f3" {% if 'maruz-birakma' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f3">🧘 Maruz Bırakma Ödevleri</label>
+                            </div>
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="motivasyon" id="f4" {% if 'motivasyon' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f4">🌱 Motivasyon Mesajları</label>
+                            </div>
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="surec" id="f5" {% if 'surec' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f5">🤔 Süreç Günlüğü</label>
+                            </div>
+                            <div class="filter-item">
+                                <input type="checkbox" name="tag" value="soru" id="f6" {% if 'soru' in request.GET.getlist %}checked{% endif %}>
+                                <label for="f6">🤔 Soru ve Tavsiye</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-filter-apply">
+                            <i data-lucide="filter" style="width: 16px;"></i> Filtreleri Uygula
+                        </button>
+                    </form>
+                </div>
+
+                <div class="feed">
+                    {% for s in stories %}
+                        <div class="card">
+                            <div style="display: flex; align-items: center; margin-bottom: 16px;">
+                                <div class="anon-avatar">{{ s.anon_id|slice:":2"|upper }}</div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 0.95rem;">{{ s.anon_id }}</div>
+                                    <div class="muted" style="font-size: 0.75rem;">{{ s.created_at|date:"d M, H:i" }}</div>
+                                </div>
+                                <div style="margin-left: auto; color: var(--success); font-weight: 600; display: flex; align-items: center; gap: 4px;">
+                                    <i data-lucide="flame" style="width: 18px;"></i> {{ s.helpful_count }}
+                                </div>
+                            </div>
+
+                            <h3 style="font-size: 1.1rem; margin: 0 0 10px 0; color: var(--text);">{{ s.title }}</h3>
+                            <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 15px;">
+                                {{ s.body|truncatechars:220 }}
+                                <a href="{% url 'story-detail' s.pk %}" style="color: var(--primary); text-decoration: none; font-weight: 500; border-bottom: 1px solid rgba(99, 102, 241, 0.3);">Devamını Oku</a>
+                            </p>
+
+                            <div style="margin-bottom: 20px;">
+                                {% for tag in s.tags.all %}
+                                    <span class="pill">#{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <form method="post" action="{% url 'story-helpful' s.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-helpful">
+                                    <i data-lucide="thumbs-up" style="width: 16px;"></i>
+                                    Bu hikaye bana yardımcı oldu
+                                </button>
+                            </form>
+                        </div>
+                    {% empty %}
+                        <div class="empty-state">
+                            <i data-lucide="message-square-dashed" style="width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <p>Henüz bir hikaye paylaşılmamış. İlk adımı sen at!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenu.classList.toggle('active');
+        });
+
+        window.addEventListener('click', () => {
+            profileMenu.classList.remove('active');
+        });
+    </script>
+</body>
+</html>

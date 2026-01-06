@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ story.title }} - Topluluk</title>
+  <style>
+    body{ margin:0; font-family:Inter,system-ui; background:#0f172a; color:#f8fafc; }
+    .wrap{ max-width:880px; margin:28px auto; padding:0 16px; }
+    .card{ background:#1e293b; border:1px solid rgba(255,255,255,.10); border-radius:16px; padding:18px; }
+    .muted{ color:#94a3b8; }
+    .pill{ display:inline-flex; padding:6px 10px; border:1px solid rgba(255,255,255,.10); border-radius:999px; color:#94a3b8; font-size:12px; margin-right:6px; margin-top:8px; }
+    a{ color:#94a3b8; text-decoration:none; }
+    pre{ white-space:pre-wrap; font-family:inherit; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="{% url 'community-page' %}">← Topluluğa dön</a>
+    <div class="card" style="margin-top:12px;">
+      <div class="muted">{{ story.anon_id }} • {{ story.created_at|date:"d.m.Y H:i" }} • Faydalı: {{ story.helpful_count }}</div>
+      <h1 style="margin:10px 0;">{{ story.title }}</h1>
+      <pre>{{ story.body }}</pre>
+
+      <div>
+        {% for tag in story.tags.all %}
+          <span class="pill">#{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>
